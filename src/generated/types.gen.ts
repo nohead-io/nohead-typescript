@@ -35,6 +35,29 @@ export type ListMeta = {
     has_more: boolean;
 };
 
+export type Project = {
+    id: string;
+    object: 'project';
+    organization_id: string;
+    name: string;
+    slug: string;
+    /**
+     * When it was scheduled for deletion (`DELETE /v1/projects/{id}`); null unless it is.
+     */
+    deleted_at: NullableTimestamp;
+    /**
+     * When a scheduled deletion becomes permanent; null otherwise.
+     */
+    purge_after: NullableTimestamp;
+    created_at: Timestamp;
+    updated_at: Timestamp;
+};
+
+export type ProjectList = {
+    data: Array<Project>;
+    meta: ListMeta;
+};
+
 /**
  * A value to equal, or operators with their values (see the `filter` parameter).
  */
@@ -8275,6 +8298,73 @@ export type FeatureFlagsListResponses = {
 };
 
 export type FeatureFlagsListResponse = FeatureFlagsListResponses[keyof FeatureFlagsListResponses];
+
+export type ProjectsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * `filter[organization_id]=org_...` limits the list to one
+         * organization; `filter[deleted]=true` lists those scheduled for
+         * deletion instead (to restore them).
+         *
+         */
+        filter?: {
+            organization_id?: string;
+            deleted?: 'true' | 'false';
+        };
+        /**
+         * Page size.
+         */
+        limit?: number;
+        /**
+         * The `next_cursor` from the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/v1/projects';
+};
+
+export type ProjectsListErrors = {
+    /**
+     * The request was malformed: unparseable JSON, an invalid query parameter, or a body key the operation doesn't take (detail code `unknown_parameter`, naming the key).
+     */
+    400: Error;
+    /**
+     * Authentication is missing or invalid.
+     */
+    401: Error;
+    /**
+     * The caller is not allowed to perform this action.
+     */
+    403: Error;
+    /**
+     * The resource does not exist or is not visible to the caller.
+     */
+    404: Error;
+    /**
+     * Too many requests for this API key or user (or, with failing
+     * credentials, this IP address). A published-only key is counted per
+     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
+     * are safe. On the Free plan, an organization's API keys are also
+     * refused once its API requests reach the month's limit, with a
+     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
+     * until the next month (UTC) or an upgrade.
+     *
+     */
+    429: Error;
+};
+
+export type ProjectsListError = ProjectsListErrors[keyof ProjectsListErrors];
+
+export type ProjectsListResponses = {
+    /**
+     * A page of projects.
+     */
+    200: ProjectList;
+};
+
+export type ProjectsListResponse = ProjectsListResponses[keyof ProjectsListResponses];
 
 export type WebhookEventWebhookPayload = WebhookEventPayload;
 

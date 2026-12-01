@@ -76,6 +76,8 @@ export type {
   MergedDraft,
   NullableTimestamp,
   Principal,
+  Project,
+  ProjectList,
   PublishedOnly,
   RecordBatch,
   RecordBatchRequest,
