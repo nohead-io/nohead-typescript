@@ -2061,7 +2061,7 @@ export type RevisionNumber = number;
 export type RichText = 'document' | 'html' | 'markdown';
 
 /**
- * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise).
+ * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
  */
 export type Expand = string;
 
@@ -2264,7 +2264,7 @@ export type RecordsListData = {
          */
         sort?: string;
         /**
-         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise).
+         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
         expand?: string;
         /**
@@ -2546,7 +2546,7 @@ export type RecordsGetData = {
          */
         rich_text?: 'document' | 'html' | 'markdown';
         /**
-         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise).
+         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
         expand?: string;
     };
@@ -4170,7 +4170,7 @@ export type DraftsGetData = {
          */
         rich_text?: 'document' | 'html' | 'markdown';
         /**
-         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise).
+         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
         expand?: string;
     };
@@ -6925,7 +6925,7 @@ export type CollectionsSearchData = {
         };
         sort?: string;
         /**
-         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise).
+         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
         expand?: string;
     };
