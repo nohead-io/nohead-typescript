@@ -69,7 +69,7 @@ const nohead = new Nohead({
 | `headers`    | `{}`                                           | Added to every request.                                                                             |
 | `warnings`   | `true`                                         | Logs deprecation and plan usage warnings, once each.                                                |
 | `onRetry`    |                                                | Called before each retry. See [retries](#retries-and-idempotency).                                  |
-| `richText`   | `"document"`                                   | How rich text reads: `"html"` or `"markdown"`. See [rich text](#rich-text).                         |
+| `richText`   | `"document"`                                   | How rich text reads: `"html"`, `"markdown"` or `"text"`. See [rich text](#rich-text).               |
 
 An empty option counts as unset, as an empty environment variable does: `apiKey: ""` falls back to `NOHEAD_API_KEY`, and an empty `NOHEAD_API_URL` to `https://api.nohead.io`.
 
@@ -190,7 +190,7 @@ await nohead.drafts.merge(draft.id) // or drafts.schedule(draft.id, { merge_at }
 
 ## Rich text
 
-A rich text field takes Markdown or a ProseMirror document, and reads as the document. To read it as HTML or Markdown, set `richText` on the client, or `rich_text` on one read:
+A rich text field takes Markdown or a ProseMirror document, and reads as the document. To read it as HTML, Markdown or plain text, set `richText` on the client, or `rich_text` on one read:
 
 ```ts
 await nohead.records.update(id, { data: { body: "Hello **world**" } })
@@ -200,11 +200,17 @@ const post = await site.records.get<{ body: string }>(id)
 const html = `<article>${post.data.body}</article>` // safe to put in a page as it is
 
 await nohead.drafts.get(draftId, { rich_text: "markdown" })
+
+const excerpt = await nohead.records.get<{ body: string }>(id, {
+  rich_text: "text",
+})
+excerpt.data.body.slice(0, 160) // "Hello world", for a meta description
 ```
 
 - A rich text field's value is then a string: type it as one in the data's type, as above.
 - It applies to the methods that return records or drafts, to the records they embed with `expand`, and to the `before` and `after` of a `diff` or a revert preview's `changes`. A read's `rich_text` param overrides the client's `richText`, and so does a write's `richText` option (`records.update(id, params, { richText: "html" })`). History (`revisions`) and webhooks keep documents.
-- A string you write is read as Markdown, so write back Markdown or the document, never the HTML: with `richText: "html"` on the client, writes answer with HTML too.
+- `"text"` is plain text: each block, list item and table cell on a line of its own, without markup or images (alt text too). It's the text a field's `min_length` and `max_length` count.
+- A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text: with `richText: "html"` on the client, writes answer with HTML too.
 
 ## Pagination
 

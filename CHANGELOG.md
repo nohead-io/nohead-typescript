@@ -7,6 +7,10 @@ section is its GitHub release's notes.
 
 ## Unreleased
 
+- `rich_text` and `richText` take `"text"`: rich text as plain text, without
+  markup or images, for excerpts, descriptions and previews. Each block, list
+  item and table cell is on a line of its own.
+
 - `unwrapWebhook` matches each `webhook-signature` entry exactly, as the
   Standard Webhooks libraries do since 1.3.0. It used to accept an entry with
   more after the signature (`v1,<signature>,more`), a tab in it or its base64

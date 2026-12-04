@@ -53,8 +53,9 @@ export type RecordDataUpdate<D> = { [K in keyof D]?: D[K] | null }
 /**
  * How rich text fields read (`richText`): `"document"`, the stored
  * ProseMirror JSON document (the default); `"html"`, an HTML fragment safe
- * to put in a page as it is; or `"markdown"` (GitHub Flavored). As HTML or
- * Markdown, a rich text field's value is a string.
+ * to put in a page as it is; `"markdown"` (GitHub Flavored); or `"text"`,
+ * plain text without markup or images, for excerpts and descriptions. As
+ * HTML, Markdown or text, a rich text field's value is a string.
  */
 export type RichText = G.RichText
 
@@ -100,8 +101,8 @@ export type RecordSort = NonNullable<
 export interface RichTextParams {
   /**
    * How rich text fields read in what is returned (and in records embedded
-   * with `expand`), overriding the client's `richText`: `"html"` or
-   * `"markdown"` strings, or the stored `"document"`.
+   * with `expand`), overriding the client's `richText`: `"html"`,
+   * `"markdown"` or `"text"` strings, or the stored `"document"`.
    */
   rich_text?: RichText
 }

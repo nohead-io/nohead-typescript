@@ -108,7 +108,7 @@ const everyOption: ((nohead: Nohead) => unknown)[] = [
       note
     ),
   (nohead) => nohead.records.list("posts", { rich_text: "html" }),
-  (nohead) => nohead.records.get(rec, { rich_text: "markdown" }),
+  (nohead) => nohead.records.get(rec, { rich_text: "text" }),
   (nohead) => nohead.records.create("posts", { data: {} }, html),
   (nohead) => nohead.records.update(rec, { data: {} }, html),
   (nohead) => nohead.records.delete(rec, html),
