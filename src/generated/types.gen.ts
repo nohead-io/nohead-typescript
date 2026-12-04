@@ -247,7 +247,7 @@ export type LongTextFieldConfiguration = {
 };
 
 /**
- * A rich text document up to 1,000,000 bytes (`too_large`), written as Markdown or a document (see `RecordData`). `min_length` and `max_length` count its text as a reader reads it: its characters, and a line break between blocks and for each hard break; not markup, Markdown syntax or images.
+ * A rich text document up to 1,000,000 bytes (`too_large`), written as Markdown or a document (see `RecordData`). `min_length` and `max_length` count its text as a reader reads it, as records read with `rich_text=text`: its characters, and a line break between blocks and for each hard break; not markup, Markdown syntax or images.
  */
 export type RichTextFieldConfiguration = {
     /**
@@ -1306,7 +1306,7 @@ export type RevertPreview = {
     to_revision: number;
     data: RecordData;
     /**
-     * What the revert would change. Rich text values read as `rich_text` asks, like `data`; a change that HTML or Markdown can't show (an underline, in Markdown) reads the same on both sides.
+     * What the revert would change. Rich text values read as `rich_text` asks, like `data`; a change that the format can't show (an underline in Markdown, any formatting or image in text) reads the same on both sides.
      */
     changes: Array<Change>;
 };
@@ -2056,9 +2056,9 @@ export type SearchQuery = string;
 export type RevisionNumber = number;
 
 /**
- * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+ * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
  */
-export type RichText = 'document' | 'html' | 'markdown';
+export type RichText = 'document' | 'html' | 'markdown' | 'text';
 
 /**
  * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
@@ -2223,9 +2223,9 @@ export type RecordsListData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
          * `filter[<key>]=value` (equal), or `filter[<key>][<operator>]=value`;
          * filters combine with AND. Keys are field keys, `published_at`,
@@ -2361,9 +2361,9 @@ export type RecordsCreateData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/collections/{collection_id}/records';
 };
@@ -2474,9 +2474,9 @@ export type RecordsDeleteData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/records/{record_id}';
 };
@@ -2542,9 +2542,9 @@ export type RecordsGetData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
          * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
@@ -2635,9 +2635,9 @@ export type RecordsUpdateData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/records/{record_id}';
 };
@@ -2817,9 +2817,9 @@ export type RecordsBulkData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/collections/{collection_id}/record-batches';
 };
@@ -2914,9 +2914,9 @@ export type RecordsRestoreData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/records/{record_id}/restore';
 };
@@ -3019,9 +3019,9 @@ export type RecordsUnpublishData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/records/{record_id}/publication';
 };
@@ -3171,9 +3171,9 @@ export type RecordsPublishData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/records/{record_id}/publication';
 };
@@ -3725,9 +3725,9 @@ export type RecordRevisionsRevertData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
          * `true` returns a preview of the change and changes nothing.
          */
@@ -3803,9 +3803,9 @@ export type RecordsDiffData = {
         from: number;
         to: number;
         /**
-         * How rich text values read in `changes`: `document`, the stored ProseMirror JSON document, or written as `html` or `markdown`, as records read with `rich_text`. Record history and webhooks keep documents. A change that HTML or Markdown can't show (an underline, in Markdown) reads the same on both sides. In HTML and Markdown, text from before a field became rich text reads as paragraphs; an older value that is no document of today's vocabulary, or a redacted one, is kept as stored.
+         * How rich text values read in `changes`: `document`, the stored ProseMirror JSON document, or written as `html`, `markdown` or `text`, as records read with `rich_text`. Record history and webhooks keep documents. A change that the format can't show (an underline in Markdown, any formatting or image in text) reads the same on both sides. In HTML, Markdown and text, text from before a field became rich text reads as paragraphs; an older value that is no document of today's vocabulary, or a redacted one, is kept as stored.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/records/{record_id}/diff';
 };
@@ -3861,9 +3861,9 @@ export type RecordDraftsListData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
          * Page size.
          */
@@ -3944,9 +3944,9 @@ export type DraftsCreateData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/records/{record_id}/drafts';
 };
@@ -4010,9 +4010,9 @@ export type DraftsListData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
         sort?: 'updated_at' | '-updated_at';
         /**
          * Page size.
@@ -4098,9 +4098,9 @@ export type DraftsDiscardData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/drafts/{draft_id}';
 };
@@ -4166,9 +4166,9 @@ export type DraftsGetData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
          * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
@@ -4249,9 +4249,9 @@ export type DraftsUpdateData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/drafts/{draft_id}';
 };
@@ -4352,9 +4352,9 @@ export type DraftsMergeData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/drafts/{draft_id}/merge';
 };
@@ -4441,9 +4441,9 @@ export type DraftsUnscheduleData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/drafts/{draft_id}/schedule';
 };
@@ -4520,9 +4520,9 @@ export type DraftsScheduleData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
     };
     url: '/v1/drafts/{draft_id}/schedule';
 };
@@ -6879,9 +6879,9 @@ export type CollectionsSearchData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
          * The words to search for; empty matches everything.
          */
@@ -6991,9 +6991,9 @@ export type ProjectsSearchData = {
     };
     query?: {
         /**
-         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; or `markdown` (GitHub Flavored), which reads back as the same document when written. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
+         * How rich text fields read in the records and drafts returned (and in records they embed with `expand`): `document`, the stored ProseMirror JSON document; `html`, an HTML fragment of known elements with every text and attribute escaped, to put in a page as it is; `markdown` (GitHub Flavored), which reads back as the same document when written; or `text`, plain text with no markup, for excerpts and descriptions: each block, list item and table cell on a line of its own, and a hard break a line break. Text leaves images out, alt text and all, and is the text a rich text field's `min_length` and `max_length` count; written back, it would lose formatting and images, so edit with `markdown` or `document`. Images render with their URLs, so they need no `expand`: in HTML a WebP rendition at most 1600 pixels wide with its `width` and `height` (an SVG as itself), in Markdown the asset's `image_url`. An image whose asset was deleted is left out of HTML, and written as its asset ID in Markdown. Record history keeps documents.
          */
-        rich_text?: 'document' | 'html' | 'markdown';
+        rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
          * The words to search for; empty matches everything.
          */
