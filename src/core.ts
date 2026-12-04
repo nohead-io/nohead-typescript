@@ -101,7 +101,7 @@ export interface RichTextOptions extends RequestOptions {
   /**
    * How rich text fields read in the records or drafts returned (and in
    * records they embed with `expand`), overriding the client's `richText`:
-   * `"html"` or `"markdown"` strings, or the stored `"document"`.
+   * `"html"`, `"markdown"` or `"text"` strings, or the stored `"document"`.
    */
   richText?: RichText
 }
