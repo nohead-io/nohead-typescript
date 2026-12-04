@@ -5,7 +5,7 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
-## Unreleased
+## 0.27.0
 
 - `rich_text` and `richText` take `"text"`: rich text as plain text, without
   markup or images, for excerpts, descriptions and previews. Each block, list
