@@ -1013,7 +1013,7 @@ export type TimeFilter = {
 /**
  * The client a change came through; `scheduler` for scheduled changes.
  */
-export type Via = 'ui' | 'api' | 'cli' | 'sdk' | 'mcp' | 'system' | 'scheduler';
+export type Via = 'ui' | 'api' | 'cli' | 'sdk' | 'mcp' | 'raycast' | 'system' | 'scheduler';
 
 /**
  * Changes to a record's content that wait until they are merged into
