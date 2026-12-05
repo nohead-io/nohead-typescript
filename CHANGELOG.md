@@ -5,6 +5,10 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- `Via` includes `"raycast"`, for changes made from Raycast.
+
 ## 0.27.0
 
 - `rich_text` and `richText` take `"text"`: rich text as plain text, without
