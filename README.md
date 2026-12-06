@@ -58,18 +58,18 @@ const nohead = new Nohead({
 })
 ```
 
-| Option       | Default                                        |                                                                                                                    |
-| ------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `apiKey`     | `NOHEAD_API_KEY`                               | A project API key (`nohead_sk_…`, or `nohead_pk_…` when published-only), or a connection's access token. Required. |
-| `baseUrl`    | `NOHEAD_API_URL`, else `https://api.nohead.io` | The API's address. The CLI reads the same variable, so one environment points both at the same API.                |
-| `projectId`  | the key's project                              | Looked up once with `GET /v1/me` when omitted. Given, it's sent as `Nohead-Project`, which a connection needs.     |
-| `maxRetries` | `2`                                            | See [retries](#retries-and-idempotency).                                                                           |
-| `timeout`    | `60000`                                        | Milliseconds an attempt may go without progress. See [retries](#retries-and-idempotency).                          |
-| `fetch`      | `globalThis.fetch`                             | For proxies, instrumentation and tests.                                                                            |
-| `headers`    | `{}`                                           | Added to every request.                                                                                            |
-| `warnings`   | `true`                                         | Logs deprecation and plan usage warnings, once each.                                                               |
-| `onRetry`    |                                                | Called before each retry. See [retries](#retries-and-idempotency).                                                 |
-| `richText`   | `"document"`                                   | How rich text reads: `"html"`, `"markdown"` or `"text"`. See [rich text](#rich-text).                              |
+| Option       | Default                                        |                                                                                                                                                |
+| ------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apiKey`     | `NOHEAD_API_KEY`                               | A project API key (`nohead_sk_…`, or `nohead_pk_…` when published-only), or a connection's access token, or a function returning it. Required. |
+| `baseUrl`    | `NOHEAD_API_URL`, else `https://api.nohead.io` | The API's address. The CLI reads the same variable, so one environment points both at the same API.                                            |
+| `projectId`  | the key's project                              | Looked up once with `GET /v1/me` when omitted. Given, it's sent as `Nohead-Project`, which a connection needs.                                 |
+| `maxRetries` | `2`                                            | See [retries](#retries-and-idempotency).                                                                                                       |
+| `timeout`    | `60000`                                        | Milliseconds an attempt may go without progress. See [retries](#retries-and-idempotency).                                                      |
+| `fetch`      | `globalThis.fetch`                             | For proxies, instrumentation and tests.                                                                                                        |
+| `headers`    | `{}`                                           | Added to every request.                                                                                                                        |
+| `warnings`   | `true`                                         | Logs deprecation and plan usage warnings, once each.                                                                                           |
+| `onRetry`    |                                                | Called before each retry. See [retries](#retries-and-idempotency).                                                                             |
+| `richText`   | `"document"`                                   | How rich text reads: `"html"`, `"markdown"` or `"text"`. See [rich text](#rich-text).                                                          |
 
 An empty option counts as unset, as an empty environment variable does: `apiKey: ""` falls back to `NOHEAD_API_KEY`, and an empty `NOHEAD_API_URL` to `https://api.nohead.io`.
 
@@ -90,7 +90,11 @@ for await (const project of nohead.projects.list()) console.log(project.name)
 const website = new Nohead({ apiKey: accessToken, projectId: "prj_…" })
 ```
 
-An access token lasts an hour. To keep a client, give it a `fetch` that sends the current token, refreshed by your OAuth library, in the `Authorization` header.
+An access token lasts an hour. To keep a client, give it a function that returns the current token, refreshed by your OAuth library: the client calls it before each request, and requests made at the same time call it together, so it should share one refresh: a refresh token works only once.
+
+```ts
+const nohead = new Nohead({ apiKey: () => oauth.accessToken() })
+```
 
 ## Records
 

@@ -28,10 +28,11 @@ export const DEFAULT_BASE_URL = "https://api.nohead.io"
 
 export interface ClientOptions {
   /**
-   * A project API key (`nohead_sk_…`, or `nohead_pk_…` when published-only).
-   * Defaults to `NOHEAD_API_KEY`.
+   * A project API key (`nohead_sk_…`, or `nohead_pk_…` when published-only),
+   * or a connection's access token. A function returning it is called before
+   * each request, for a token that's refreshed. Defaults to `NOHEAD_API_KEY`.
    */
-  apiKey?: string
+  apiKey?: string | (() => string | Promise<string>)
   /**
    * The API's address. Defaults to `NOHEAD_API_URL`, as the CLI reads it,
    * then `https://api.nohead.io`.
@@ -174,7 +175,7 @@ const warnedDeprecations = new Set<string>()
 let warnedUsage = false
 
 export class Core {
-  readonly #apiKey: string
+  readonly #apiKey: NonNullable<ClientOptions["apiKey"]>
   readonly #baseUrl: string
   readonly #fetch: typeof fetch
   readonly #headers: Record<string, string>
@@ -253,6 +254,14 @@ export class Core {
       }
     )
     return this.#project.id
+  }
+
+  /** The key, from the apiKey function when given one, which may throw. */
+  async #key(): Promise<string> {
+    if (typeof this.#apiKey === "string") return this.#apiKey
+    const key = await this.#apiKey()
+    if (!key) throw new NoheadError("The apiKey function returned no key")
+    return key
   }
 
   request<Op extends OperationId>(
@@ -349,6 +358,7 @@ export class Core {
   ): Promise<APIResponse<unknown>> {
     const { method, path } = OPERATIONS[operation]
     const url = new URL(this.#baseUrl + (await this.#path(path, input.path)))
+    const apiKey = await this.#key()
     appendQuery(url.searchParams, input.query)
     // The read's `rich_text` param, else the write's option, else the
     // client's, and only where the operation takes it. An empty value is
@@ -366,7 +376,7 @@ export class Core {
     const headers: Record<string, string> = {}
     setHeaders(headers, {
       Accept: "application/json",
-      Authorization: `Bearer ${this.#apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
       "Nohead-Client": `sdk-typescript/${VERSION}`,
       // A connection reaches several projects: this keeps a request to the
       // client's, where collections resolve by slug. An API key's has one.
