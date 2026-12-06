@@ -1590,6 +1590,15 @@ export type AuditEvent = {
          * The resource's public ID (or key, for feature flags).
          */
         id: string;
+        /**
+         * For a record's events and its drafts', the record's title as
+         * it is now (its first single-value text field), read from the
+         * record when the list is, so the event itself never holds it.
+         * Null for other resources, for a record with no title, and
+         * when the caller can't read records.
+         *
+         */
+        title: string | null;
     };
     actor: Actor;
     /**

@@ -5,6 +5,12 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- Audit events' `resource` carries `title`: for a record's events and its
+  drafts', the record's title as it is now; null for other resources, and
+  without `records:read`.
+
 ## 0.29.0
 
 - `apiKey` takes a function that returns the key, called before each
