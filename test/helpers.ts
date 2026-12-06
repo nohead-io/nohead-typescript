@@ -182,6 +182,7 @@ export const record = (id: string, data: Record<string, unknown> = {}) => ({
   deleted_at: null,
   purge_after: null,
   data,
+  editor_url: `https://app.nohead.io/projects/prj_1/collections/col_1/records/${id}`,
   created_at: "2026-10-02T12:00:00.000Z",
   updated_at: "2026-10-02T12:00:00.000Z",
 })

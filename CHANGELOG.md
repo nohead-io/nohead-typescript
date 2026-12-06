@@ -11,6 +11,8 @@ section is its GitHub release's notes.
   request: a connection's client keeps working as its OAuth library refreshes
   the access token. What the function throws, the call throws.
 
+- Records carry `editor_url`, their page in the web editor, as drafts do.
+
 ## 0.28.0
 
 - `projects.list()` and `organizations.list()` list the projects a
