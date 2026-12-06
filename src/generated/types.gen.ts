@@ -1218,6 +1218,12 @@ export type Record = {
     purge_after: NullableTimestamp;
     data: RecordData;
     /**
+     * The record's page in the web editor. Give it to a person who should
+     * see or change the record there.
+     *
+     */
+    editor_url: string;
+    /**
      * Only with `expand`: what each requested relation, asset or rich
      * text field points at, keyed by field key: records for
      * relation fields, assets for asset fields. A single value is the object, or null when
