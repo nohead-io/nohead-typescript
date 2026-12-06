@@ -152,6 +152,29 @@ describe("configuration", () => {
     )
     expect(VERSION).toBe(pkg.version)
   })
+
+  it("asks an apiKey function for the current key before each request", async () => {
+    const keys = ["token_1", "token_2"]
+    const { nohead, calls } = mockClient(
+      [json(200, record("rec_1")), json(200, record("rec_1"))],
+      { apiKey: async () => keys.shift() ?? "" }
+    )
+    await nohead.records.get("rec_1")
+    await nohead.withOptions({ timeout: 5_000 }).records.get("rec_1")
+    expect(calls.map((c) => c.headers.get("authorization"))).toEqual([
+      "Bearer token_1",
+      "Bearer token_2",
+    ])
+  })
+
+  it.each([
+    ["throws", () => Promise.reject(new Error("refresh refused")), Error],
+    ["returns no key", () => "", NoheadError],
+  ])("sends nothing when the apiKey function %s", async (_, apiKey, error) => {
+    const { nohead, calls } = mockClient([], { apiKey })
+    await expect(nohead.records.get("rec_1")).rejects.toThrow(error)
+    expect(calls).toEqual([])
+  })
 })
 
 const me = json(200, {
