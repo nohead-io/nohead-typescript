@@ -5,7 +5,7 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
-## Unreleased
+## 0.29.0
 
 - `apiKey` takes a function that returns the key, called before each
   request: a connection's client keeps working as its OAuth library refreshes
