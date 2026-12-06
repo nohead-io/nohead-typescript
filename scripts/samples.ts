@@ -1,8 +1,8 @@
-// Writes samples.json: for each API-key operation, a TypeScript code sample
-// that calls it, from the calls in test/calls.ts (which the contract test
+// Writes samples.json: for each operation, a TypeScript code sample that
+// calls it, from the calls in test/calls.ts (which the contract test
 // checks against the contract). The docs repository's daily samples workflow
 // pulls them into the API reference (x-codeSamples).
-import { writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 
 import { format } from "prettier"
 
@@ -33,6 +33,24 @@ const itemName = (operation: string) =>
   operation.split("_")[0]!.replace(/s$/, "")
 
 const HEADER = `import { Nohead } from "@nohead/sdk"\n\nconst nohead = new Nohead()\n\n`
+// Operations an API key can't call are a connection's: its access token,
+// from signing the person in with OAuth, takes the key's place.
+const CONNECTION_HEADER = `import { Nohead } from "@nohead/sdk"\n\nconst nohead = new Nohead({ apiKey: accessToken })\n\n`
+const contract = JSON.parse(readFileSync("openapi.json", "utf8")) as {
+  paths: Record<
+    string,
+    Record<
+      string,
+      { operationId?: string; security?: Record<string, unknown>[] }
+    >
+  >
+}
+const connectionOnly = new Set(
+  Object.values(contract.paths)
+    .flatMap((item) => Object.values(item))
+    .filter((o) => o.security?.length && !o.security.some((s) => "apiKey" in s))
+    .map((o) => o.operationId)
+)
 
 const samples: Record<string, string> = {}
 for (const call of everyCall) {
@@ -68,7 +86,8 @@ for (const call of everyCall) {
     result instanceof PagePromise
       ? `for await (const ${itemName(first)} of ${expression}) {\n  console.log(${itemName(first)})\n}`
       : `const result = await ${expression}`
-  samples[first] ??= await format(HEADER + statement, {
+  const header = connectionOnly.has(first) ? CONNECTION_HEADER : HEADER
+  samples[first] ??= await format(header + statement, {
     parser: "typescript",
     semi: false,
     trailingComma: "es5",

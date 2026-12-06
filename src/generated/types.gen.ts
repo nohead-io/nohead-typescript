@@ -35,6 +35,43 @@ export type ListMeta = {
     has_more: boolean;
 };
 
+export type Organization = {
+    id: string;
+    object: 'organization';
+    name: string;
+    slug: string;
+    plan: 'free' | 'pro' | 'business' | 'enterprise';
+    /**
+     * The current user's role in the organization.
+     */
+    role: 'owner' | 'admin' | 'developer' | 'editor' | 'viewer' | null;
+    /**
+     * What the current user's role allows in the organization (empty without a membership). A connection may do only what both this and its scopes allow. Clients use it to show only the actions that will succeed; the API enforces it either way.
+     */
+    permissions: Array<Permission>;
+    /**
+     * API key scopes the current user may put on keys, new or edited: those whose permissions their role holds.
+     */
+    grantable_scopes: Array<ApiKeyScope>;
+    /**
+     * When it was scheduled for deletion; null unless it is.
+     */
+    deleted_at: NullableTimestamp;
+    /**
+     * When a scheduled deletion becomes permanent; null otherwise.
+     */
+    purge_after: NullableTimestamp;
+    created_at: Timestamp;
+    updated_at: Timestamp;
+};
+
+export type Permission = 'organization:read' | 'organization:write' | 'organization:delete' | 'billing:write' | 'members:read' | 'members:write' | 'projects:read' | 'projects:create' | 'projects:write' | 'projects:delete' | 'schema:read' | 'schema:write' | 'records:read' | 'records:write' | 'records:publish' | 'search:read' | 'assets:read' | 'assets:write' | 'api_keys:read' | 'api_keys:write' | 'webhooks:read' | 'webhooks:write' | 'audit:read' | 'records:redact';
+
+export type OrganizationList = {
+    data: Array<Organization>;
+    meta: ListMeta;
+};
+
 export type Project = {
     id: string;
     object: 'project';
@@ -42,7 +79,7 @@ export type Project = {
     name: string;
     slug: string;
     /**
-     * When it was scheduled for deletion (`DELETE /v1/projects/{id}`); null unless it is.
+     * When it was scheduled for deletion; null unless it is.
      */
     deleted_at: NullableTimestamp;
     /**
@@ -8365,6 +8402,65 @@ export type ProjectsListResponses = {
 };
 
 export type ProjectsListResponse = ProjectsListResponses[keyof ProjectsListResponses];
+
+export type OrganizationsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * `filter[deleted]=true` lists soft-deleted items instead of active ones.
+         */
+        filter?: {
+            deleted?: 'true' | 'false';
+        };
+        /**
+         * Page size.
+         */
+        limit?: number;
+        /**
+         * The `next_cursor` from the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/v1/organizations';
+};
+
+export type OrganizationsListErrors = {
+    /**
+     * The request was malformed: unparseable JSON, an invalid query parameter, or a body key the operation doesn't take (detail code `unknown_parameter`, naming the key).
+     */
+    400: Error;
+    /**
+     * Authentication is missing or invalid.
+     */
+    401: Error;
+    /**
+     * The caller is not allowed to perform this action.
+     */
+    403: Error;
+    /**
+     * Too many requests for this API key or user (or, with failing
+     * credentials, this IP address). A published-only key is counted per
+     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
+     * are safe. On the Free plan, an organization's API keys are also
+     * refused once its API requests reach the month's limit, with a
+     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
+     * until the next month (UTC) or an upgrade.
+     *
+     */
+    429: Error;
+};
+
+export type OrganizationsListError = OrganizationsListErrors[keyof OrganizationsListErrors];
+
+export type OrganizationsListResponses = {
+    /**
+     * A page of organizations.
+     */
+    200: OrganizationList;
+};
+
+export type OrganizationsListResponse = OrganizationsListResponses[keyof OrganizationsListResponses];
 
 export type WebhookEventWebhookPayload = WebhookEventPayload;
 

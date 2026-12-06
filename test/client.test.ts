@@ -251,8 +251,33 @@ describe("the key's project", () => {
     })
     const { nohead } = mockClient([me], { projectId: undefined })
     await expect(nohead.collections.list()).rejects.toThrow(
-      "not a project API key"
+      "not a project API key: pass projectId"
     )
+  })
+
+  it("names the project it's given in each request, as a connection needs", async () => {
+    const { nohead, calls } = mockClient([page([], null)], {
+      projectId: "prj_7",
+    })
+    await nohead.records.list("posts")
+    await nohead.withOptions({ timeout: 5_000 }).collections.list()
+    expect(calls.map((c) => c.headers.get("nohead-project"))).toEqual([
+      "prj_7",
+      "prj_7",
+    ])
+  })
+
+  it("lists a connection's projects and organizations without one", async () => {
+    const { nohead, calls } = mockClient([page([], null)], {
+      apiKey: "access_token",
+      projectId: undefined,
+    })
+    await nohead.projects.list()
+    await nohead.organizations.list()
+    expect(calls.map((c) => c.url.pathname)).toEqual([
+      "/v1/projects",
+      "/v1/organizations",
+    ])
   })
 })
 

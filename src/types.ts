@@ -240,6 +240,11 @@ export interface DeletedListParams extends ListParams {
   deleted?: boolean
 }
 
+export interface ProjectListParams extends DeletedListParams {
+  /** Only the projects of one organization. */
+  organization_id?: string
+}
+
 export interface AssetListParams extends DeletedListParams {
   /**
    * Words that must each appear in the filename or the alt text, ignoring

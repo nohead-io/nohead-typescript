@@ -58,18 +58,18 @@ const nohead = new Nohead({
 })
 ```
 
-| Option       | Default                                        |                                                                                                     |
-| ------------ | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `apiKey`     | `NOHEAD_API_KEY`                               | A project API key (`nohead_sk_…`, or `nohead_pk_…` when published-only). Required.                  |
-| `baseUrl`    | `NOHEAD_API_URL`, else `https://api.nohead.io` | The API's address. The CLI reads the same variable, so one environment points both at the same API. |
-| `projectId`  | the key's project                              | Looked up once with `GET /v1/me` when omitted.                                                      |
-| `maxRetries` | `2`                                            | See [retries](#retries-and-idempotency).                                                            |
-| `timeout`    | `60000`                                        | Milliseconds an attempt may go without progress. See [retries](#retries-and-idempotency).           |
-| `fetch`      | `globalThis.fetch`                             | For proxies, instrumentation and tests.                                                             |
-| `headers`    | `{}`                                           | Added to every request.                                                                             |
-| `warnings`   | `true`                                         | Logs deprecation and plan usage warnings, once each.                                                |
-| `onRetry`    |                                                | Called before each retry. See [retries](#retries-and-idempotency).                                  |
-| `richText`   | `"document"`                                   | How rich text reads: `"html"`, `"markdown"` or `"text"`. See [rich text](#rich-text).               |
+| Option       | Default                                        |                                                                                                                    |
+| ------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `apiKey`     | `NOHEAD_API_KEY`                               | A project API key (`nohead_sk_…`, or `nohead_pk_…` when published-only), or a connection's access token. Required. |
+| `baseUrl`    | `NOHEAD_API_URL`, else `https://api.nohead.io` | The API's address. The CLI reads the same variable, so one environment points both at the same API.                |
+| `projectId`  | the key's project                              | Looked up once with `GET /v1/me` when omitted. Given, it's sent as `Nohead-Project`, which a connection needs.     |
+| `maxRetries` | `2`                                            | See [retries](#retries-and-idempotency).                                                                           |
+| `timeout`    | `60000`                                        | Milliseconds an attempt may go without progress. See [retries](#retries-and-idempotency).                          |
+| `fetch`      | `globalThis.fetch`                             | For proxies, instrumentation and tests.                                                                            |
+| `headers`    | `{}`                                           | Added to every request.                                                                                            |
+| `warnings`   | `true`                                         | Logs deprecation and plan usage warnings, once each.                                                               |
+| `onRetry`    |                                                | Called before each retry. See [retries](#retries-and-idempotency).                                                 |
+| `richText`   | `"document"`                                   | How rich text reads: `"html"`, `"markdown"` or `"text"`. See [rich text](#rich-text).                              |
 
 An empty option counts as unset, as an empty environment variable does: `apiKey: ""` falls back to `NOHEAD_API_KEY`, and an empty `NOHEAD_API_URL` to `https://api.nohead.io`.
 
@@ -80,6 +80,17 @@ const patient = nohead.withOptions({ timeout: 120_000, maxRetries: 5 })
 ```
 
 API keys belong to a project, so methods like `collections.list()` need no project ID. Collections can be named by ID or slug everywhere.
+
+An app that signs people in to Nohead with OAuth calls the API with the connection's access token in place of a key. A connection can reach several projects: `projects.list()` lists them, and `organizations.list()` their organizations, with what the person's role allows in each. A client given one as `projectId` works in that project, so list projects with a client given none:
+
+```ts
+const nohead = new Nohead({ apiKey: accessToken })
+for await (const project of nohead.projects.list()) console.log(project.name)
+
+const website = new Nohead({ apiKey: accessToken, projectId: "prj_…" })
+```
+
+An access token lasts an hour. To keep a client, give it a `fetch` that sends the current token, refreshed by your OAuth library, in the `Authorization` header.
 
 ## Records
 
@@ -583,8 +594,10 @@ response.headers.get("RateLimit-Remaining")
 | `featureFlags`              | `list`                                                                                                                                                                                                  |
 | `me`                        | `get`                                                                                                                                                                                                   |
 | `health`                    | `check`                                                                                                                                                                                                 |
+| `projects`                  | `list` (a connection's)                                                                                                                                                                                 |
+| `organizations`             | `list` (a connection's)                                                                                                                                                                                 |
 
-The SDK covers every operation an API key can call. Organizations, projects, members and API keys are managed in the web app. The full API is documented at [docs.nohead.io](https://docs.nohead.io).
+The SDK covers every operation an API key or a connection can call. Organizations, projects, members and API keys are managed in the web app. The full API is documented at [docs.nohead.io](https://docs.nohead.io).
 
 ## Development
 
@@ -612,7 +625,7 @@ The unit tests' mock client (`mockClient` in `test/helpers.ts`) checks every req
   - the operation table, in `src/generated/operations.gen.ts`
   - the schema types the SDK exports, in `src/generated/schemas.gen.ts`
 - The methods in `src/resources` are written by hand.
-- `test/contract.test.ts` calls every public method. It fails when an API-key operation in the contract has no method, when a query parameter is never sent (no method takes it, or no call passes it), or when a request doesn't match its operation (method, path, query parameters and JSON body, against their schemas). Each call gets an example of its operation's response, built from the contract's schema, and must return it.
+- `test/contract.test.ts` calls every public method. It fails when an operation in the contract has no method, when a query parameter is never sent (no method takes it, or no call passes it), or when a request doesn't match its operation (method, path, query parameters and JSON body, against their schemas). Each call gets an example of its operation's response, built from the contract's schema, and must return it.
 
 The smoke test (`smoke/smoke.ts`) runs the core flow against a real API, using the built package. Given a search token of the key's project (`NOHEAD_SEARCH_TOKEN`, made in the web app) and its `search_url` (`NOHEAD_SEARCH_URL`), it also runs `searchPublic` against the real search engine. The Nohead API repository runs it, with a token, in its end-to-end tests and before every release.
 
