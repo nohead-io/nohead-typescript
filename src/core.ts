@@ -183,10 +183,14 @@ export class Core {
   readonly #warnings: boolean
   readonly #onRetry: ClientOptions["onRetry"]
   readonly #richText: RichText | undefined
-  // The project lookup, shared with the client's copies (`withOptions`).
-  readonly #project: { id?: Promise<string> }
+  // The project lookup, shared with the client's copies (`withOptions`), and
+  // the project the client was given, which every request names.
+  readonly #project: { id?: Promise<string>; given?: string }
 
-  constructor(options: ClientOptions, project: { id?: Promise<string> } = {}) {
+  constructor(
+    options: ClientOptions,
+    project: { id?: Promise<string>; given?: string } = {}
+  ) {
     // Empty options and environment variables count as unset.
     const apiKey = options.apiKey || environment().NOHEAD_API_KEY
     if (!apiKey) {
@@ -208,7 +212,10 @@ export class Core {
     this.#onRetry = options.onRetry
     this.#richText = options.richText
     this.#project = project
-    if (options.projectId) project.id ??= Promise.resolve(options.projectId)
+    if (options.projectId) {
+      project.id ??= Promise.resolve(options.projectId)
+      project.given ??= options.projectId
+    }
   }
 
   /** A copy with other settings, sharing the project lookup. */
@@ -234,7 +241,9 @@ export class Core {
     this.#project.id ??= this.request("me_get", {}).then(
       (me) => {
         if (!me.api_key) {
-          throw new NoheadError("The credentials are not a project API key")
+          throw new NoheadError(
+            "The credentials are not a project API key: pass projectId"
+          )
         }
         return me.api_key.project_id
       },
@@ -359,6 +368,9 @@ export class Core {
       Accept: "application/json",
       Authorization: `Bearer ${this.#apiKey}`,
       "Nohead-Client": `sdk-typescript/${VERSION}`,
+      // A connection reaches several projects: this keeps a request to the
+      // client's, where collections resolve by slug. An API key's has one.
+      ...(this.#project.given && { "Nohead-Project": this.#project.given }),
       ...USER_AGENT,
     })
     setHeaders(headers, this.#headers)

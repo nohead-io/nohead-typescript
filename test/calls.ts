@@ -1,4 +1,4 @@
-// One call per API-key operation, with arguments as the docs should show
+// One call per operation, with arguments as the docs should show
 // them. The contract test runs every call against the contract, and
 // scripts/samples.ts turns each into the API reference's code sample for the
 // operation it calls (samples.json).
@@ -171,6 +171,8 @@ export const everyCall: ((nohead: Nohead) => unknown)[] = [
   (nohead) => nohead.featureFlags.list(),
   (nohead) => nohead.me.get(),
   (nohead) => nohead.health.check(),
+  (nohead) => nohead.projects.list({ organization_id: "org_01J9ZQ3F8X" }),
+  (nohead) => nohead.organizations.list(),
 ]
 
 /**

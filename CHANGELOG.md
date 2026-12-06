@@ -7,6 +7,15 @@ section is its GitHub release's notes.
 
 ## Unreleased
 
+- `projects.list()` and `organizations.list()` list the projects a
+  connection covers and their organizations, each with what the person's
+  role allows. They take a connection's access token, passed as `apiKey`: an
+  API key has one project, and the API refuses them.
+
+- A client given a `projectId` names it in each request (`Nohead-Project`), so
+  a connection's client works in that project and finds its collections by
+  slug. An API key's requests carry it too, and the API ignores it there.
+
 - `Via` includes `"raycast"`, for changes made from Raycast.
 
 ## 0.27.0

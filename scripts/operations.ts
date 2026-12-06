@@ -1,7 +1,6 @@
 // Writes src/generated/operations.gen.ts from openapi.json: the method and
-// path of every operation an API key can call, and its hey-api request and
-// response types. Session-only operations (organizations, projects, members,
-// API keys, billing) belong to the web app and are left out.
+// path of every operation, and its hey-api request and response types. The
+// published contract has only what an API key or a connection can call.
 import { readFileSync, writeFileSync } from "node:fs"
 
 interface Parameter {
@@ -12,12 +11,10 @@ interface Parameter {
 
 interface Operation {
   operationId: string
-  security?: Record<string, string[]>[]
   parameters?: Parameter[]
 }
 
 interface Spec {
-  security: Record<string, string[]>[]
   paths: Record<
     string,
     Record<string, Operation> & { parameters?: Parameter[] }
@@ -33,12 +30,6 @@ const spec = JSON.parse(readFileSync("openapi.json", "utf8")) as Spec
 
 const pascal = (id: string) =>
   id.replace(/(^|_)([a-z])/g, (_, __, letter: string) => letter.toUpperCase())
-
-const callableWithApiKey = (operation: Operation) => {
-  const security: Record<string, string[]>[] =
-    operation.security ?? spec.security
-  return security.length === 0 || security.some((s) => "apiKey" in s)
-}
 
 const parameter = (p: Parameter) =>
   p.$ref ? spec.components.parameters[p.$ref.split("/").at(-1)!]! : p
@@ -59,7 +50,7 @@ const operations: {
 for (const [path, item] of Object.entries(spec.paths)) {
   for (const method of METHODS) {
     const operation = item[method]
-    if (operation && callableWithApiKey(operation)) {
+    if (operation) {
       operations.push({
         id: operation.operationId,
         method: method.toUpperCase(),

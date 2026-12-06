@@ -41,6 +41,8 @@
   "migrations_create": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead()\n\nconst result = await nohead.migrations.create(\"posts\", {\n  field_id: \"fld_01J9ZQ3F8X\",\n  type: \"long_text\",\n  dry_run: true,\n})\n",
   "migrations_get": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead()\n\nconst result = await nohead.migrations.get(\"mig_01J9ZQ3F8X\")\n",
   "migrations_list": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead()\n\nfor await (const migration of nohead.migrations.list(\"posts\")) {\n  console.log(migration)\n}\n",
+  "organizations_list": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead({ apiKey: accessToken })\n\nfor await (const organization of nohead.organizations.list()) {\n  console.log(organization)\n}\n",
+  "projects_list": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead({ apiKey: accessToken })\n\nfor await (const project of nohead.projects.list({\n  organization_id: \"org_01J9ZQ3F8X\",\n})) {\n  console.log(project)\n}\n",
   "projects_search": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead()\n\nfor await (const record of nohead.search(\"hello\", {\n  collections: [\"posts\"],\n  filter: { published_at: { exists: true } },\n})) {\n  console.log(record)\n}\n",
   "record_drafts_list": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead()\n\nfor await (const draft of nohead.records.drafts(\"rec_01J9ZQ3F8X\")) {\n  console.log(draft)\n}\n",
   "record_revisions_get": "import { Nohead } from \"@nohead/sdk\"\n\nconst nohead = new Nohead()\n\nconst result = await nohead.records.revisions.get(\"rec_01J9ZQ3F8X\", 1)\n",

@@ -8,7 +8,14 @@ import {
 import type * as G from "./generated/types.gen.ts"
 import { Assets } from "./resources/assets.ts"
 import { Drafts } from "./resources/drafts.ts"
-import { AuditEvents, FeatureFlags, Health, Me } from "./resources/other.ts"
+import {
+  AuditEvents,
+  FeatureFlags,
+  Health,
+  Me,
+  Organizations,
+  Projects,
+} from "./resources/other.ts"
 import { Records, RevisionsById } from "./resources/records.ts"
 import { Collections, Fields, Migrations } from "./resources/schema.ts"
 import { Webhooks } from "./resources/webhooks.ts"
@@ -41,6 +48,8 @@ export class Nohead {
   readonly featureFlags: FeatureFlags
   readonly me: Me
   readonly health: Health
+  readonly projects: Projects
+  readonly organizations: Organizations
   readonly #core: Core
 
   constructor(options: ClientOptions = {}) {
@@ -58,6 +67,8 @@ export class Nohead {
     this.featureFlags = new FeatureFlags(core)
     this.me = new Me(core)
     this.health = new Health(core)
+    this.projects = new Projects(core)
+    this.organizations = new Organizations(core)
   }
 
   /**

@@ -44,6 +44,8 @@ export const OPERATIONS = {
   migrations_create: { method: "POST", path: "/v1/collections/{collection_id}/migrations" },
   migrations_get: { method: "GET", path: "/v1/migrations/{migration_id}" },
   migrations_list: { method: "GET", path: "/v1/collections/{collection_id}/migrations" },
+  organizations_list: { method: "GET", path: "/v1/organizations" },
+  projects_list: { method: "GET", path: "/v1/projects" },
   projects_search: { method: "GET", path: "/v1/projects/{project_id}/search" },
   record_drafts_list: { method: "GET", path: "/v1/records/{record_id}/drafts" },
   record_revisions_get: { method: "GET", path: "/v1/records/{record_id}/revisions/{revision}" },
@@ -156,6 +158,8 @@ export interface Operations {
   migrations_create: { data: T.MigrationsCreateData; response: T.MigrationsCreateResponse }
   migrations_get: { data: T.MigrationsGetData; response: T.MigrationsGetResponse }
   migrations_list: { data: T.MigrationsListData; response: T.MigrationsListResponse }
+  organizations_list: { data: T.OrganizationsListData; response: T.OrganizationsListResponse }
+  projects_list: { data: T.ProjectsListData; response: T.ProjectsListResponse }
   projects_search: { data: T.ProjectsSearchData; response: T.ProjectsSearchResponse }
   record_drafts_list: { data: T.RecordDraftsListData; response: T.RecordDraftsListResponse }
   record_revisions_get: { data: T.RecordRevisionsGetData; response: T.RecordRevisionsGetResponse }

@@ -1,4 +1,4 @@
-// Every API-key operation in the contract must be reachable from the SDK's
+// Every operation in the contract must be reachable from the SDK's
 // public methods, every request must match its operation (method, path,
 // declared query parameters and their values, and the JSON body), and every
 // declared query parameter must be sent by some call. A new operation or query
@@ -50,6 +50,8 @@ const everyParameter: ((nohead: Nohead) => unknown)[] = [
   (nohead) => nohead.webhooks.secrets.list("wh_01J9ZQ3F8X", page),
   (nohead) => nohead.webhooks.list(page),
   (nohead) => nohead.webhooks.deliveries.list("wh_01J9ZQ3F8X", page),
+  (nohead) => nohead.projects.list({ deleted: true, ...page }),
+  (nohead) => nohead.organizations.list({ deleted: true, ...page }),
   (nohead) =>
     nohead.auditEvents.list({
       filter: {
