@@ -93,16 +93,14 @@ export interface RecordFilter {
   [apiKey: string]: FilterValue | FilterOperators | undefined
 }
 
-export type RecordSort = NonNullable<
-  NonNullable<G.RecordsListData["query"]>["sort"]
->
-
 /** An operation's query parameters, as the contract has them. */
-type QueryOf<Data extends { query?: unknown }> = NonNullable<Data["query"]>
+type QueryParams<Data extends { query?: unknown }> = NonNullable<Data["query"]>
 /** An operation's `filter[...]` parameters. */
 type FilterOf<Data extends { query?: { filter?: unknown } }> = NonNullable<
-  QueryOf<Data>["filter"]
+  QueryParams<Data>["filter"]
 >
+
+export type RecordSort = NonNullable<QueryParams<G.RecordsListData>["sort"]>
 
 /** Params of reads that return records or drafts. */
 export interface RichTextParams {
@@ -174,7 +172,7 @@ export interface DraftUpdateParams<D = G.RecordData> {
 export interface DraftGetParams extends RichTextParams, ExpandParams {}
 
 export interface DraftListParams extends ListParams, RichTextParams {
-  sort?: QueryOf<G.DraftsListData>["sort"]
+  sort?: QueryParams<G.DraftsListData>["sort"]
 }
 
 export interface DraftScheduleParams {
@@ -195,12 +193,12 @@ export interface RecordScheduleParams {
 
 export interface ScheduledChangeListParams extends ListParams {
   /** Soonest first by default (`at`). */
-  sort?: QueryOf<G.ScheduledChangesListData>["sort"]
+  sort?: QueryParams<G.ScheduledChangesListData>["sort"]
 }
 
 export type RecordBulkParams = G.RecordBatchRequest
 
-export type RecordDiffParams = NonNullable<G.RecordsDiffData["query"]>
+export type RecordDiffParams = QueryParams<G.RecordsDiffData>
 
 export interface RecordSearchParams
   extends ListParams, RichTextParams, ExpandParams {
@@ -305,7 +303,7 @@ export interface AuditEventFilter {
 export interface AuditEventListParams extends ListParams {
   filter?: AuditEventFilter
   /** Newest first by default (`-created_at`). */
-  sort?: QueryOf<G.AuditEventsListData>["sort"]
+  sort?: QueryParams<G.AuditEventsListData>["sort"]
 }
 
 /** The metadata of a search page: also an estimate of the total hits. */
