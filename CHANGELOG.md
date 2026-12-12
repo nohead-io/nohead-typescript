@@ -5,7 +5,7 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
-## Unreleased
+## 0.30.0
 
 - `imageUrl` given a URL that already has options, such as one it made,
   puts the new options in place of all of them. It used to add them beside
