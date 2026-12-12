@@ -144,11 +144,6 @@ type QueryOf<Op extends OperationId> = Operations[Op]["data"] extends {
   ? keyof NonNullable<Q>
   : never
 
-/**
- * The options an operation takes: `ifMatch`, `changeNote` and `richText`
- * only where it declares `If-Match`, `Nohead-Change-Note` and `rich_text`,
- * so a method can't offer them elsewhere.
- */
 /** The operations that answer with a page: `{ data: […], meta }`. */
 type ListResponse = { data: unknown[]; meta: ListMeta }
 type ListOperationId = {
@@ -161,6 +156,11 @@ type ItemOf<Op extends ListOperationId> = (Operations[Op]["response"] &
 type MetaOf<Op extends ListOperationId> = (Operations[Op]["response"] &
   ListResponse)["meta"]
 
+/**
+ * The options an operation takes: `ifMatch`, `changeNote` and `richText`
+ * only where it declares `If-Match`, `Nohead-Change-Note` and `rich_text`,
+ * so a method can't offer them elsewhere.
+ */
 export type OptionsOf<Op extends OperationId> = RequestOptions &
   ("If-Match" extends HeadersOf<Op>
     ? Pick<ConditionalRequestOptions, "ifMatch">
