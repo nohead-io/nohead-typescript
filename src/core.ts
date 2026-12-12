@@ -149,6 +149,18 @@ type QueryOf<Op extends OperationId> = Operations[Op]["data"] extends {
  * only where it declares `If-Match`, `Nohead-Change-Note` and `rich_text`,
  * so a method can't offer them elsewhere.
  */
+/** The operations that answer with a page: `{ data: […], meta }`. */
+type ListResponse = { data: unknown[]; meta: ListMeta }
+type ListOperationId = {
+  [Op in OperationId]: Operations[Op]["response"] extends ListResponse
+    ? Op
+    : never
+}[OperationId]
+type ItemOf<Op extends ListOperationId> = (Operations[Op]["response"] &
+  ListResponse)["data"][number]
+type MetaOf<Op extends ListOperationId> = (Operations[Op]["response"] &
+  ListResponse)["meta"]
+
 export type OptionsOf<Op extends OperationId> = RequestOptions &
   ("If-Match" extends HeadersOf<Op>
     ? Pick<ConditionalRequestOptions, "ifMatch">
@@ -276,16 +288,14 @@ export class Core {
     )
   }
 
-  /** A list operation as pages of `Item`. */
-  paginate<
-    Item,
-    Meta extends ListMeta = ListMeta,
-    Op extends OperationId = OperationId,
-  >(
+  /** A list operation as pages of its items, typed from the contract. */
+  paginate<Op extends ListOperationId>(
     operation: Op,
     input: RequestInput,
     options: OptionsOf<Op> = {}
-  ): PagePromise<Item, Meta> {
+  ): PagePromise<ItemOf<Op>, MetaOf<Op>> {
+    type Item = ItemOf<Op>
+    type Meta = MetaOf<Op>
     const fetchPage = async (
       cursor: string | undefined
     ): Promise<APIResponse<Page<Item, Meta>>> => {
@@ -662,7 +672,7 @@ async function readText(
  * with `\,` for a comma inside a value and `\\` for a backslash, dates are
  * ISO 8601.
  */
-export function appendQuery(
+function appendQuery(
   params: URLSearchParams,
   value: unknown,
   key?: string
@@ -762,7 +772,7 @@ function finiteNumbers(key: string, value: unknown): unknown {
   return value
 }
 
-export function environment(): Record<string, string | undefined> {
+function environment(): Record<string, string | undefined> {
   const process = (
     globalThis as { process?: { env?: Record<string, string | undefined> } }
   ).process

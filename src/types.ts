@@ -97,6 +97,13 @@ export type RecordSort = NonNullable<
   NonNullable<G.RecordsListData["query"]>["sort"]
 >
 
+/** An operation's query parameters, as the contract has them. */
+type QueryOf<Data extends { query?: unknown }> = NonNullable<Data["query"]>
+/** An operation's `filter[...]` parameters. */
+type FilterOf<Data extends { query?: { filter?: unknown } }> = NonNullable<
+  QueryOf<Data>["filter"]
+>
+
 /** Params of reads that return records or drafts. */
 export interface RichTextParams {
   /**
@@ -167,7 +174,7 @@ export interface DraftUpdateParams<D = G.RecordData> {
 export interface DraftGetParams extends RichTextParams, ExpandParams {}
 
 export interface DraftListParams extends ListParams, RichTextParams {
-  sort?: "updated_at" | "-updated_at"
+  sort?: QueryOf<G.DraftsListData>["sort"]
 }
 
 export interface DraftScheduleParams {
@@ -188,7 +195,7 @@ export interface RecordScheduleParams {
 
 export interface ScheduledChangeListParams extends ListParams {
   /** Soonest first by default (`at`). */
-  sort?: "at" | "-at"
+  sort?: QueryOf<G.ScheduledChangesListData>["sort"]
 }
 
 export type RecordBulkParams = G.RecordBatchRequest
@@ -279,7 +286,7 @@ export interface FieldReorderParams {
 }
 
 export interface DeliveryListParams extends ListParams {
-  status?: "pending" | "succeeded" | "failed"
+  status?: FilterOf<G.WebhookDeliveriesListData>["status"]
 }
 
 /** Filters of the activity log, combined with AND. */
@@ -289,7 +296,7 @@ export interface AuditEventFilter {
   /** What events are about (`record`, `field`…): one type, or any of several. */
   resource_type?: string | string[]
   resource_id?: string
-  actor_type?: "user" | "api_key" | "system"
+  actor_type?: FilterOf<G.AuditEventsListData>["actor_type"]
   /** A user (`usr_…`) or API key (`key_…`). */
   actor_id?: string
   created_at?: TimeRange
@@ -298,7 +305,7 @@ export interface AuditEventFilter {
 export interface AuditEventListParams extends ListParams {
   filter?: AuditEventFilter
   /** Newest first by default (`-created_at`). */
-  sort?: "created_at" | "-created_at"
+  sort?: QueryOf<G.AuditEventsListData>["sort"]
 }
 
 /** The metadata of a search page: also an estimate of the total hits. */

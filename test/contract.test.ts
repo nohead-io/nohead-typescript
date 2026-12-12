@@ -11,8 +11,9 @@
 // checks below). The client's `richText` is sent exactly there too.
 import { describe, expect, it } from "vitest"
 
+import type { Core } from "../src/core.ts"
 import { OPERATIONS } from "../src/generated/operations.gen.ts"
-import { Page, PagePromise, type Nohead } from "../src/index.ts"
+import { Page, PagePromise, type Nohead, type Webhook } from "../src/index.ts"
 import { everyCall, exampleReplies, mockReply } from "./calls.ts"
 import { API_HOST, mockClient } from "./helpers.ts"
 import {
@@ -266,6 +267,21 @@ describe("the contract", () => {
       nohead.records.revisions.get("rec_1", 1, { richText: "html" }),
     ]
     expect(undeclared).toBeTypeOf("function")
+  })
+
+  it("types a list's pages from its operation", () => {
+    // Never called: `npm run typecheck` fails if one of these compiles.
+    const mistyped = (core: Core) => {
+      // @ts-expect-error Secrets aren't webhooks.
+      const webhooks: PagePromise<Webhook> = core.paginate(
+        "webhook_secrets_list",
+        { path: { webhook_id: "whk_1" } }
+      )
+      // @ts-expect-error Not a list.
+      const flags = core.paginate("feature_flags_list", {})
+      return [webhooks, flags]
+    }
+    expect(mistyped).toBeTypeOf("function")
   })
 
   it("has valid examples of every success response, one per variant", () => {

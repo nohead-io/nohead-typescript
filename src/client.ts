@@ -105,7 +105,8 @@ export class Nohead {
         },
       },
       options
-    )
+      // The caller's types for the data, as in `get`.
+    ) as unknown as PagePromise<NoheadRecord<D>, SearchMeta>
   }
 }
 

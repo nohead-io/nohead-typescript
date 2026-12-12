@@ -22,7 +22,7 @@ import {
   type WebhookEvent,
   type WebhookHeaders,
 } from "../webhooks.ts"
-import { listQuery, Resource } from "./resource.ts"
+import { Resource } from "./resource.ts"
 
 /** Webhooks of the key's project. `webhook` is a webhook ID (`wh_…`). */
 export class Webhooks extends Resource {
@@ -30,12 +30,12 @@ export class Webhooks extends Resource {
   readonly secrets = new Secrets(this.core)
 
   list(
-    params: DeletedListParams = {},
+    { deleted, ...params }: DeletedListParams = {},
     options?: RequestOptions
   ): PagePromise<Webhook> {
     return this.core.paginate(
       "webhooks_list",
-      { query: listQuery(params, ["deleted"]) },
+      { query: { ...params, filter: { deleted } } },
       options
     )
   }
@@ -127,12 +127,15 @@ export class Webhooks extends Resource {
 export class Deliveries extends Resource {
   list(
     webhook: string,
-    params: DeliveryListParams = {},
+    { status, ...params }: DeliveryListParams = {},
     options?: RequestOptions
   ): PagePromise<WebhookDelivery> {
     return this.core.paginate(
       "webhook_deliveries_list",
-      { path: { webhook_id: webhook }, query: listQuery(params, ["status"]) },
+      {
+        path: { webhook_id: webhook },
+        query: { ...params, filter: { status } },
+      },
       options
     )
   }

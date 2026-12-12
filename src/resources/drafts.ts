@@ -56,7 +56,8 @@ export class Drafts extends Resource {
       "drafts_list",
       { path: { collection_id: collection }, query: params },
       options
-    )
+      // The caller's types for the data, as in `get`.
+    ) as unknown as PagePromise<NoheadDraft<D>>
   }
 
   /**
