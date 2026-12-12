@@ -13,7 +13,7 @@ import type {
   DeletedListParams,
   ProjectListParams,
 } from "../types.ts"
-import { listQuery, Resource } from "./resource.ts"
+import { oneOrIn, Resource } from "./resource.ts"
 
 /**
  * The projects a connection covers. Needs a connection's token: an API key
@@ -21,12 +21,12 @@ import { listQuery, Resource } from "./resource.ts"
  */
 export class Projects extends Resource {
   list(
-    params: ProjectListParams = {},
+    { organization_id, deleted, ...params }: ProjectListParams = {},
     options?: RequestOptions
   ): PagePromise<Project> {
     return this.core.paginate(
       "projects_list",
-      { query: listQuery(params, ["organization_id", "deleted"]) },
+      { query: { ...params, filter: { organization_id, deleted } } },
       options
     )
   }
@@ -39,12 +39,12 @@ export class Projects extends Resource {
  */
 export class Organizations extends Resource {
   list(
-    params: DeletedListParams = {},
+    { deleted, ...params }: DeletedListParams = {},
     options?: RequestOptions
   ): PagePromise<Organization> {
     return this.core.paginate(
       "organizations_list",
-      { query: listQuery(params, ["deleted"]) },
+      { query: { ...params, filter: { deleted } } },
       options
     )
   }
@@ -62,15 +62,15 @@ export class AuditEvents extends Resource {
     options?: RequestOptions
   ): PagePromise<AuditEvent> {
     const { filter, ...rest } = params
-    const resourceType = filter?.resource_type
     return this.core.paginate(
       "audit_events_list",
       {
         query: {
           ...rest,
-          filter: Array.isArray(resourceType)
-            ? { ...filter, resource_type: { in: resourceType } }
-            : filter,
+          filter: filter && {
+            ...filter,
+            resource_type: oneOrIn(filter.resource_type),
+          },
         },
       },
       options

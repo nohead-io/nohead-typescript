@@ -23,7 +23,7 @@ import type {
   MigrationCreateParams,
   SchemaParams,
 } from "../types.ts"
-import { listQuery, Resource } from "./resource.ts"
+import { Resource } from "./resource.ts"
 
 /** Collections of the key's project. `collection` is an ID or slug. */
 export class Collections extends Resource {
@@ -31,12 +31,12 @@ export class Collections extends Resource {
   readonly searchIndex = new SearchIndexes(this.core)
 
   list(
-    params: DeletedListParams = {},
+    { deleted, ...params }: DeletedListParams = {},
     options?: RequestOptions
   ): PagePromise<Collection> {
     return this.core.paginate(
       "collections_list",
-      { query: listQuery(params, ["deleted"]) },
+      { query: { ...params, filter: { deleted } } },
       options
     )
   }
@@ -156,14 +156,14 @@ export class SearchIndexes extends Resource {
 export class Fields extends Resource {
   list(
     collection: string,
-    params: DeletedListParams = {},
+    { deleted, ...params }: DeletedListParams = {},
     options?: RequestOptions
   ): PagePromise<Field> {
     return this.core.paginate(
       "fields_list",
       {
         path: { collection_id: collection },
-        query: listQuery(params, ["deleted"]),
+        query: { ...params, filter: { deleted } },
       },
       options
     )

@@ -58,7 +58,8 @@ export class Records extends Resource {
       "records_list",
       { path: { collection_id: collection }, query: params },
       options
-    )
+      // The caller's types for the data, as in `get`.
+    ) as unknown as PagePromise<NoheadRecord<D, X>>
   }
 
   /** `X` types what `expand` embeds (see `NoheadRecord`). */
@@ -199,7 +200,8 @@ export class Records extends Resource {
       "record_drafts_list",
       { path: { record_id: record }, query: params },
       options
-    )
+      // The caller's types for the data, as in `get`.
+    ) as unknown as PagePromise<NoheadDraft<D>>
   }
 
   /**
@@ -307,7 +309,8 @@ export class Records extends Resource {
       "collections_search",
       { path: { collection_id: collection }, query: { q: query, ...params } },
       options
-    )
+      // The caller's types for the data, as in `get`.
+    ) as unknown as PagePromise<NoheadRecord<D, X>, SearchMeta>
   }
 }
 

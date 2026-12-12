@@ -9,7 +9,7 @@ import type {
   AssetUsage,
 } from "../generated/types.gen.ts"
 import type { AssetListParams } from "../types.ts"
-import { listQuery, Resource } from "./resource.ts"
+import { oneOrIn, Resource } from "./resource.ts"
 
 /** What `assets.upload` accepts. A stream needs `byte_size`. */
 export type Uploadable = Blob | ArrayBuffer | Uint8Array | ReadableStream
@@ -177,22 +177,20 @@ export class Assets extends Resource {
   }
 
   list(
-    { content_type, kind, ...params }: AssetListParams = {},
+    { deleted, content_type, kind, ...params }: AssetListParams = {},
     options?: RequestOptions
   ): PagePromise<Asset> {
     return this.core.paginate(
       "assets_list",
       {
-        query: listQuery(
-          {
-            ...params,
-            content_type: Array.isArray(content_type)
-              ? { in: content_type }
-              : content_type,
-            kind: Array.isArray(kind) ? { in: kind } : kind,
+        query: {
+          ...params,
+          filter: {
+            deleted,
+            content_type: oneOrIn(content_type),
+            kind: oneOrIn(kind),
           },
-          ["deleted", "content_type", "kind"]
-        ),
+        },
       },
       options
     )
