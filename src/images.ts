@@ -74,7 +74,8 @@ const FORMAT = /@[a-z]+$/
 
 /**
  * A rendition of an image: its `image_url` with these options. A URL that
- * already has options (one `imageUrl` made) gets these in their place.
+ * already has options (one `imageUrl` made) gets these in place of all of
+ * them; a format it names stays unless `format` is given.
  */
 export function imageUrl(
   image: ImageSource,
@@ -115,7 +116,9 @@ export function imageUrl(
  * host may too, for its port.
  */
 function withoutOptions(prefix: string) {
-  const path = prefix.indexOf("/", prefix.indexOf("//") + 2)
+  // After the host, or from the start of a relative URL.
+  const host = prefix.indexOf("//")
+  const path = host < 0 ? 0 : prefix.indexOf("/", host + 2)
   if (path < 0) return prefix
   const kept = prefix
     .slice(path)
