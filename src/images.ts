@@ -72,7 +72,11 @@ function checkSupported(option: string) {
 // The format an image URL names, after its source: `…@webp`.
 const FORMAT = /@[a-z]+$/
 
-/** A rendition of an image: its `image_url` with these options. */
+/**
+ * A rendition of an image: its `image_url` with these options. A URL that
+ * already has options (one `imageUrl` made) gets these in place of all of
+ * them; a format it names stays unless `format` is given.
+ */
 export function imageUrl(
   image: ImageSource,
   options: ImageOptions = {}
@@ -103,7 +107,24 @@ export function imageUrl(
   // The source comes last; a format replaces any the URL already names.
   let source = base.slice(at)
   if (format) source = `${source.replace(FORMAT, "")}@${format}`
-  return `${base.slice(0, at)}${segments.map((s) => `/${s}`).join("")}${source}`
+  return `${withoutOptions(base.slice(0, at))}${segments.map((s) => `/${s}`).join("")}${source}`
+}
+
+/**
+ * What comes before `/plain/` in an image URL, without the options a
+ * rendition's URL has there. An option has a colon (`rs:fit:800:0`); the
+ * host may too, for its port.
+ */
+function withoutOptions(prefix: string) {
+  // After the host, or from the start of a relative URL.
+  const host = prefix.indexOf("//")
+  const path = host < 0 ? 0 : prefix.indexOf("/", host + 2)
+  if (path < 0) return prefix
+  const kept = prefix
+    .slice(path)
+    .split("/")
+    .filter((segment) => !segment.includes(":"))
+  return prefix.slice(0, path) + kept.join("/")
 }
 
 /** Whether a URL is a Nohead image's: the loaders leave any other alone. */
