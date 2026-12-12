@@ -36,6 +36,18 @@ describe("imageUrl", () => {
     expect(imageUrl(`${base}@png`, { format: "avif" })).toBe(`${base}@avif`)
   })
 
+  it("replaces the options of a URL it made, rather than adding to them", () => {
+    const made = imageUrl(base, { width: 800, height: 600, quality: 80 })
+    expect(imageUrl(made, { width: 400 })).toBe(at("rs:fit:400:0"))
+    expect(imageUrl(made)).toBe(base)
+    // A port in the host isn't an option.
+    expect(
+      imageUrl("http://localhost:3002/rs:fit:800:0/plain/0000/0000", {
+        width: 400,
+      })
+    ).toBe("http://localhost:3002/rs:fit:400:0/plain/0000/0000")
+  })
+
   it("refuses options that would break the path", () => {
     expect(() => imageUrl(base, { gravity: "fp:0.5/0.3" })).toThrow(
       /Not an imgproxy option/
