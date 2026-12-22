@@ -2239,12 +2239,14 @@ export type IfMatch = string;
 
 /**
  * A unique value (1-255 printable ASCII characters) that makes retrying
- * this request safe. The first response (below 500) is stored for 24
- * hours per user or API key; retries with the same key and the same
- * request get it again with an `Idempotent-Replayed: true` header. The
- * same key with a different request is refused with `400`; a retry while
- * the first request is still running gets `409` with detail code
- * `in_progress`: wait a moment and retry with the same key.
+ * this request safe. The first response (below 500, and not a `429`) is
+ * stored for 24 hours per user, API key or connection; retries with the
+ * same key and the same request get it again with an
+ * `Idempotent-Replayed: true` header. The same key with a different
+ * request, or in another project (`Nohead-Project`), is refused with
+ * `400`; a retry while the first request is still running gets `409`
+ * with detail code `in_progress`: wait a moment and retry with the same
+ * key.
  *
  */
 export type IdempotencyKey = string;
@@ -2349,13 +2351,13 @@ export type RecordsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -2377,12 +2379,14 @@ export type RecordsCreateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -2458,13 +2462,13 @@ export type RecordsCreateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -2490,12 +2494,14 @@ export type RecordsDeleteData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -2561,13 +2567,13 @@ export type RecordsDeleteErrors = {
      */
     412: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -2623,13 +2629,13 @@ export type RecordsGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -2651,12 +2657,14 @@ export type RecordsUpdateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -2726,13 +2734,13 @@ export type RecordsUpdateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -2809,13 +2817,13 @@ export type RecordsCountErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -2837,12 +2845,14 @@ export type RecordsBulkData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -2902,13 +2912,13 @@ export type RecordsBulkErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -2930,12 +2940,14 @@ export type RecordsRestoreData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -3007,13 +3019,13 @@ export type RecordsRestoreErrors = {
      */
     412: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3035,12 +3047,14 @@ export type RecordsUnpublishData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -3106,13 +3120,13 @@ export type RecordsUnpublishErrors = {
      */
     412: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3159,13 +3173,13 @@ export type RecordsGetPublicationErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3187,12 +3201,14 @@ export type RecordsPublishData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -3258,13 +3274,13 @@ export type RecordsPublishErrors = {
      */
     412: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3286,12 +3302,14 @@ export type RecordsUnscheduleData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -3332,13 +3350,13 @@ export type RecordsUnscheduleErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3385,13 +3403,13 @@ export type RecordsGetScheduleErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3413,12 +3431,14 @@ export type RecordsScheduleData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -3463,13 +3483,13 @@ export type RecordsScheduleErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3526,13 +3546,13 @@ export type ScheduledChangesListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3599,13 +3619,13 @@ export type RecordRevisionsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3656,13 +3676,13 @@ export type RecordRevisionsGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3709,13 +3729,13 @@ export type RevisionsGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3737,12 +3757,14 @@ export type RecordRevisionsRevertData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -3820,13 +3842,13 @@ export type RecordRevisionsRevertErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3880,13 +3902,13 @@ export type RecordsDiffErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3946,13 +3968,13 @@ export type RecordDraftsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -3974,12 +3996,14 @@ export type DraftsCreateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4029,13 +4053,13 @@ export type DraftsCreateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4096,13 +4120,13 @@ export type DraftsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4124,12 +4148,14 @@ export type DraftsDiscardData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4185,13 +4211,13 @@ export type DraftsDiscardErrors = {
      */
     412: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4247,13 +4273,13 @@ export type DraftsGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4275,12 +4301,14 @@ export type DraftsUpdateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4340,13 +4368,13 @@ export type DraftsUpdateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4368,12 +4396,14 @@ export type DraftsMergeData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4443,13 +4473,13 @@ export type DraftsMergeErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4471,12 +4501,14 @@ export type DraftsUnscheduleData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4522,13 +4554,13 @@ export type DraftsUnscheduleErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4550,12 +4582,14 @@ export type DraftsScheduleData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4605,13 +4639,13 @@ export type DraftsScheduleErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4673,13 +4707,13 @@ export type CollectionsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4701,12 +4735,14 @@ export type CollectionsCreateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4767,13 +4803,13 @@ export type CollectionsCreateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4795,12 +4831,14 @@ export type CollectionsDeleteData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4851,13 +4889,13 @@ export type CollectionsDeleteErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4904,13 +4942,13 @@ export type CollectionsGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -4932,12 +4970,14 @@ export type CollectionsUpdateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -4992,13 +5032,13 @@ export type CollectionsUpdateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5020,12 +5060,14 @@ export type CollectionsRestoreData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -5086,13 +5128,13 @@ export type CollectionsRestoreErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5144,13 +5186,13 @@ export type CollectionsGetSchemaErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5206,13 +5248,13 @@ export type SchemaChangesListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5256,13 +5298,13 @@ export type SchemaChangesGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5324,13 +5366,13 @@ export type FieldsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5352,12 +5394,14 @@ export type FieldsCreateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -5412,13 +5456,13 @@ export type FieldsCreateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5440,12 +5484,14 @@ export type FieldsDeleteData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -5496,13 +5542,13 @@ export type FieldsDeleteErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5549,13 +5595,13 @@ export type FieldsGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5577,12 +5623,14 @@ export type FieldsUpdateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -5637,13 +5685,13 @@ export type FieldsUpdateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5690,13 +5738,13 @@ export type FieldsGetOrderErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5720,12 +5768,14 @@ export type FieldsReorderData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -5780,13 +5830,13 @@ export type FieldsReorderErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5808,12 +5858,14 @@ export type FieldsRemoveAliasData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -5858,13 +5910,13 @@ export type FieldsRemoveAliasErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -5886,12 +5938,14 @@ export type FieldsRestoreData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -5946,13 +6000,13 @@ export type FieldsRestoreErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6008,13 +6062,13 @@ export type MigrationsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6036,12 +6090,14 @@ export type MigrationsCreateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -6101,13 +6157,13 @@ export type MigrationsCreateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6158,13 +6214,13 @@ export type MigrationsGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6186,12 +6242,14 @@ export type MigrationsCancelData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -6232,13 +6290,13 @@ export type MigrationsCancelErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6330,13 +6388,13 @@ export type AssetsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6358,12 +6416,14 @@ export type AssetsUploadData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -6414,13 +6474,13 @@ export type AssetsUploadErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6442,12 +6502,14 @@ export type AssetsCompleteData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -6492,13 +6554,13 @@ export type AssetsCompleteErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6520,12 +6582,14 @@ export type AssetsDeleteData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -6566,13 +6630,13 @@ export type AssetsDeleteErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6619,13 +6683,13 @@ export type AssetsGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6647,12 +6711,14 @@ export type AssetsUpdateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -6697,13 +6763,13 @@ export type AssetsUpdateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6750,13 +6816,13 @@ export type AssetsUsageErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6778,12 +6844,14 @@ export type AssetsRestoreData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -6824,13 +6892,13 @@ export type AssetsRestoreErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -6852,12 +6920,14 @@ export type AssetsPurgeData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -6898,13 +6968,13 @@ export type AssetsPurgeErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7006,13 +7076,13 @@ export type CollectionsSearchErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7093,13 +7163,13 @@ export type ProjectsSearchErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7150,13 +7220,13 @@ export type SearchIndexGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7178,12 +7248,14 @@ export type SearchIndexRebuildData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -7224,13 +7296,13 @@ export type SearchIndexRebuildErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7292,13 +7364,13 @@ export type WebhooksListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7320,12 +7392,14 @@ export type WebhooksCreateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -7376,13 +7450,13 @@ export type WebhooksCreateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7404,12 +7478,14 @@ export type WebhooksDeleteData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -7450,13 +7526,13 @@ export type WebhooksDeleteErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7503,13 +7579,13 @@ export type WebhooksGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7531,12 +7607,14 @@ export type WebhooksUpdateData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -7581,13 +7659,13 @@ export type WebhooksUpdateErrors = {
      */
     422: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7609,12 +7687,14 @@ export type WebhooksTestData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -7655,13 +7735,13 @@ export type WebhooksTestErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7717,13 +7797,13 @@ export type WebhookSecretsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7745,12 +7825,14 @@ export type WebhooksRotateSecretData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -7791,13 +7873,13 @@ export type WebhooksRotateSecretErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7819,12 +7901,14 @@ export type WebhookSecretsRetireData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -7865,13 +7949,13 @@ export type WebhookSecretsRetireErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -7893,12 +7977,14 @@ export type WebhooksRestoreData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -7945,13 +8031,13 @@ export type WebhooksRestoreErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -8010,13 +8096,13 @@ export type WebhookDeliveriesListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -8063,13 +8149,13 @@ export type WebhookDeliveriesGetErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -8091,12 +8177,14 @@ export type WebhookDeliveriesRetryData = {
     headers?: {
         /**
          * A unique value (1-255 printable ASCII characters) that makes retrying
-         * this request safe. The first response (below 500) is stored for 24
-         * hours per user or API key; retries with the same key and the same
-         * request get it again with an `Idempotent-Replayed: true` header. The
-         * same key with a different request is refused with `400`; a retry while
-         * the first request is still running gets `409` with detail code
-         * `in_progress`: wait a moment and retry with the same key.
+         * this request safe. The first response (below 500, and not a `429`) is
+         * stored for 24 hours per user, API key or connection; retries with the
+         * same key and the same request get it again with an
+         * `Idempotent-Replayed: true` header. The same key with a different
+         * request, or in another project (`Nohead-Project`), is refused with
+         * `400`; a retry while the first request is still running gets `409`
+         * with detail code `in_progress`: wait a moment and retry with the same
+         * key.
          *
          */
         'Idempotency-Key'?: string;
@@ -8137,13 +8225,13 @@ export type WebhookDeliveriesRetryErrors = {
      */
     409: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -8223,13 +8311,13 @@ export type AuditEventsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -8284,13 +8372,13 @@ export type MeGetErrors = {
      */
     401: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -8328,13 +8416,13 @@ export type FeatureFlagsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -8395,13 +8483,13 @@ export type ProjectsListErrors = {
      */
     404: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
@@ -8454,13 +8542,13 @@ export type OrganizationsListErrors = {
      */
     403: Error;
     /**
-     * Too many requests for this API key or user (or, with failing
-     * credentials, this IP address). A published-only key is counted per
-     * client IP. Wait `Retry-After` seconds; retries with the same `Idempotency-Key`
-     * are safe. On the Free plan, an organization's API keys are also
-     * refused once its API requests reach the month's limit, with a
-     * `plan_limit` detail (`field` `api_requests`, `usage` and `limit`),
-     * until the next month (UTC) or an upgrade.
+     * Too many requests for this API key, connection or user (or, with
+     * failing credentials, this IP address). A published-only key is counted
+     * per client IP. Wait `Retry-After` seconds; retries with the same
+     * `Idempotency-Key` are safe. On the Free plan, an organization's API
+     * keys and connections are also refused once its API requests reach the
+     * month's limit, with a `plan_limit` detail (`field` `api_requests`,
+     * `usage` and `limit`), until the next month (UTC) or an upgrade.
      *
      */
     429: Error;
