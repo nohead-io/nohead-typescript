@@ -1,9 +1,8 @@
 // Public search through the platform's fetch, against a local stand-in for
 // the search engine's multi-search endpoint.
-import { describe, expect, expectTypeOf, it } from "vitest"
+import { describe, expect, expectTypeOf, it, vi } from "vitest"
 
 import {
-  SEARCH_URL,
   SearchError,
   searchPublic,
   snippet,
@@ -120,8 +119,19 @@ describe("searchPublic", () => {
     expect(result.hits[0]?.data.title).toBe("Red lentil soup")
   })
 
-  it("searches search.nohead.io by default", () => {
-    expect(SEARCH_URL).toBe("https://search.nohead.io")
+  it("searches search.nohead.io by default", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+      Response.json(results([record]))
+    )
+    vi.stubGlobal("fetch", fetch)
+    try {
+      await searchPublic({ token, index })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "https://search.nohead.io/multi-search",
+    ])
   })
 
   it("marks the highlighted fields' matches as segments", async () => {

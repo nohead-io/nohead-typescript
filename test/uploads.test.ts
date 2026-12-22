@@ -156,16 +156,22 @@ describe("assets.upload", () => {
     expect(calls.map((c) => c.method)).toEqual(["POST", "GET"])
   })
 
-  it("names bytes without a file name", async () => {
-    const { nohead, calls } = mockClient([
-      created,
-      new Response(null),
-      json(200, asset("ready")),
-    ])
-    await nohead.assets.upload(new Uint8Array(10), { filename: "data.bin" })
-    // No type: the API types it by its filename.
-    expect(calls[0]!.body).toEqual({ filename: "data.bin", byte_size: 10 })
-  })
+  it.each([
+    ["bytes", new Uint8Array(10), "data.bin", 10],
+    // As Node's openAsBlob makes one.
+    ["a Blob without a type", new Blob(["x"]), "Cover.JPG", 1],
+  ])(
+    "leaves %s for the API to type by the filename given",
+    async (_, file, filename, byte_size) => {
+      const { nohead, calls } = mockClient([
+        created,
+        new Response(null),
+        json(200, asset("ready")),
+      ])
+      await nohead.assets.upload(file, { filename })
+      expect(calls[0]!.body).toEqual({ filename, byte_size })
+    }
+  )
 
   it("takes an empty filename and content type as unset", async () => {
     const { nohead, calls } = mockClient([
@@ -243,17 +249,6 @@ describe("assets.upload", () => {
     )
     expect(calls).toHaveLength(2)
     expect(calls[1]!.init.redirect).toBe("manual")
-  })
-
-  it("leaves a Blob without a type for the API to type by its filename", async () => {
-    const { nohead, calls } = mockClient([
-      created,
-      new Response(null),
-      json(200, asset("ready")),
-    ])
-    // As Node's openAsBlob makes one: no type.
-    await nohead.assets.upload(new Blob(["x"]), { filename: "Cover.JPG" })
-    expect(calls[0]!.body).toEqual({ filename: "Cover.JPG", byte_size: 1 })
   })
 
   it("needs byte_size for a stream", async () => {
