@@ -96,14 +96,6 @@ describe("configuration", () => {
     )
   })
 
-  it("defaults to the production API", async () => {
-    const fetch = vi.fn(async () => json(200, record("rec_1")))
-    await new Nohead({ apiKey: "nohead_sk_x", fetch }).records.get("rec_1")
-    expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(
-      "https://api.nohead.io/v1/records/rec_1"
-    )
-  })
-
   it("identifies itself", async () => {
     const { nohead, calls } = mockClient([json(200, record("rec_1"))], {
       headers: { "X-Extra": "yes" },

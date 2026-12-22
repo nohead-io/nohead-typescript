@@ -147,18 +147,6 @@ describe("retries", () => {
     expect(delays()).toEqual([5])
   })
 
-  it("backs off on a 429 without Retry-After", async () => {
-    vi.spyOn(Math, "random").mockReturnValue(0)
-    const { onRetry, delays } = retryDelays()
-    const { nohead, calls } = mockClient(
-      [apiError(429, "rate_limited"), json(200, record("rec_1"))],
-      { onRetry }
-    )
-    await settle(nohead.records.get("rec_1"))
-    expect(delays()).toEqual([0.5])
-    expect(calls).toHaveLength(2)
-  })
-
   it("stops after maxRetries", async () => {
     const { nohead, calls } = mockClient([new TypeError("fetch failed")], {
       maxRetries: 0,
@@ -175,13 +163,6 @@ describe("retries", () => {
       settle(nohead.records.get("rec_1", {}, { maxRetries: 0, timeout: 10 }))
     ).rejects.toBeInstanceOf(TimeoutError)
     expect(calls).toHaveLength(1)
-  })
-
-  it("times out slow attempts", async () => {
-    const { nohead } = mockClient([hang], { maxRetries: 0, timeout: 10 })
-    await expect(settle(nohead.records.get("rec_1"))).rejects.toBeInstanceOf(
-      TimeoutError
-    )
   })
 
   it("times out a response that stalls", async () => {
@@ -289,6 +270,7 @@ describe("what's retried", () => {
     [429, "rate_limited", "61", []],
     [503, "service_unavailable", "61", []],
     [503, "service_unavailable", " 1.5 ", [1.5]],
+    [429, "rate_limited", null, [0.5]],
     // Not seconds or a date: backoff, as without one.
     [503, "service_unavailable", "soon", [0.5]],
     [503, "service_unavailable", "-1", [0.5]],
@@ -304,7 +286,7 @@ describe("what's retried", () => {
       const { onRetry, delays } = retryDelays()
       const { nohead, calls } = mockClient(
         [
-          apiError(status, type, {}, { "retry-after": after }),
+          apiError(status, type, {}, after ? { "retry-after": after } : {}),
           json(200, record("rec_1")),
         ],
         { onRetry }
