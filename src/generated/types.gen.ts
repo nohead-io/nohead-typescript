@@ -2113,7 +2113,7 @@ export type RevisionNumber = number;
 export type RichText = 'document' | 'html' | 'markdown' | 'text';
 
 /**
- * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
+ * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, and 10 MB of records, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
  */
 export type Expand = string;
 
@@ -2186,7 +2186,7 @@ export type RecordRevisionFilter = {
 export type AuditEventSort = 'created_at' | '-created_at';
 
 /**
- * Page size.
+ * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
  */
 export type Limit = number;
 
@@ -2318,11 +2318,11 @@ export type RecordsListData = {
          */
         sort?: string;
         /**
-         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
+         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, and 10 MB of records, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
         expand?: string;
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -2604,7 +2604,7 @@ export type RecordsGetData = {
          */
         rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
-         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
+         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, and 10 MB of records, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
         expand?: string;
     };
@@ -3517,7 +3517,7 @@ export type ScheduledChangesListData = {
     query?: {
         sort?: 'at' | '-at';
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -3579,7 +3579,7 @@ export type RecordRevisionsListData = {
     };
     query?: {
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -3939,7 +3939,7 @@ export type RecordDraftsListData = {
          */
         rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -4091,7 +4091,7 @@ export type DraftsListData = {
         rich_text?: 'document' | 'html' | 'markdown' | 'text';
         sort?: 'updated_at' | '-updated_at';
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -4248,7 +4248,7 @@ export type DraftsGetData = {
          */
         rich_text?: 'document' | 'html' | 'markdown' | 'text';
         /**
-         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
+         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, and 10 MB of records, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
         expand?: string;
     };
@@ -4678,7 +4678,7 @@ export type CollectionsListData = {
             deleted?: 'true' | 'false';
         };
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -5219,7 +5219,7 @@ export type SchemaChangesListData = {
     };
     query?: {
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -5337,7 +5337,7 @@ export type FieldsListData = {
             deleted?: 'true' | 'false';
         };
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -6033,7 +6033,7 @@ export type MigrationsListData = {
     };
     query?: {
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -6330,7 +6330,7 @@ export type AssetsListData = {
          */
         q?: string;
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -7009,7 +7009,7 @@ export type CollectionsSearchData = {
          */
         q?: string;
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -7047,7 +7047,7 @@ export type CollectionsSearchData = {
         };
         sort?: string;
         /**
-         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
+         * Comma-separated relation, asset or rich text field keys whose records or assets to embed under `expanded` (at most 5); for a rich text field, the assets its images show. A dotted key reaches one relation further: `author.photo` embeds the author, and the author's photo under the author's own `expanded`; it counts the author too. Embedding needs permission to read what is embedded, at each level: `records:read` for relations, `assets:read` for assets and rich text (`403` otherwise). A list embeds what its first 100 values point at, and a response embeds at most 10,000 records and assets, and 10 MB of records, nested ones counted wherever they show (`400` otherwise: ask for fewer records or expand fewer fields).
          */
         expand?: string;
     };
@@ -7121,7 +7121,7 @@ export type ProjectsSearchData = {
          */
         q?: string;
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -7335,7 +7335,7 @@ export type WebhooksListData = {
             deleted?: 'true' | 'false';
         };
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -7768,7 +7768,7 @@ export type WebhookSecretsListData = {
     };
     query?: {
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -8064,7 +8064,7 @@ export type WebhookDeliveriesListData = {
     };
     query?: {
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -8258,7 +8258,7 @@ export type AuditEventsListData = {
     };
     query?: {
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -8454,7 +8454,7 @@ export type ProjectsListData = {
             deleted?: 'true' | 'false';
         };
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
@@ -8517,7 +8517,7 @@ export type OrganizationsListData = {
             deleted?: 'true' | 'false';
         };
         /**
-         * Page size.
+         * Page size. A page of records or drafts ends early once they hold 10 MB; `has_more` and `next_cursor` say whether there are more.
          */
         limit?: number;
         /**
