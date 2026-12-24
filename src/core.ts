@@ -398,7 +398,7 @@ export class Core {
     const own: Record<string, string> = {}
     if (input.body !== undefined) own["Content-Type"] = "application/json"
     if (method !== "GET") {
-      own["Idempotency-Key"] = options.idempotencyKey || crypto.randomUUID()
+      own["Idempotency-Key"] = options.idempotencyKey || randomUUID()
     }
     if (options.ifMatch !== undefined && options.ifMatch !== null) {
       own["If-Match"] = `"${revisionOf(options.ifMatch)}"`
@@ -624,6 +624,22 @@ function sleep(seconds: number, signal?: AbortSignal): Promise<void> {
   })
 }
 
+/**
+ * A UUID for an idempotency key, which has to be unique but is no secret:
+ * from `Math.random` where there is no `crypto.randomUUID` (React Native, and
+ * pages that aren't served over HTTPS).
+ */
+function randomUUID(): string {
+  const { crypto } = globalThis as { crypto?: Partial<Crypto> }
+  return (
+    crypto?.randomUUID?.() ??
+    "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const digit = Math.floor(Math.random() * 16)
+      return (c === "x" ? digit : (digit & 3) | 8).toString(16)
+    })
+  )
+}
+
 async function parseBody(
   response: Response,
   signal: AbortSignal,
@@ -645,7 +661,12 @@ async function readText(
   signal: AbortSignal,
   progress: () => void
 ): Promise<string> {
-  if (!response.body) return ""
+  // No body, or a fetch that doesn't stream it (React Native's own).
+  if (!response.body) {
+    const text = await response.text()
+    signal.throwIfAborted()
+    return text
+  }
   const reader = response.body.getReader()
   // A fetch ends the body when the signal aborts, but not every fetch is
   // the platform's.
