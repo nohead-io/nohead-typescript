@@ -178,7 +178,7 @@ for (const listing of listings.data) {
 }
 ```
 
-A single relation or asset is `null` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to the assets its images show (`Asset[]`). `records.get`, `records.search` and `drafts.get` take the same second type parameter; without it, `expanded` is optional and each value could be any of these.
+A single relation or asset is `null` when what it points at is gone, or, for a published-only key, unpublished; a list leaves those out. A rich text field expands to the images and videos it shows (`Asset[]`). `records.get`, `records.search` and `drafts.get` take the same second type parameter; without it, `expanded` is optional and each value could be any of these.
 
 **More:** `count`, `bulk` (up to 100 records at once), `diff`, `revisions.list`, `revisions.get` and `revisions.revert` (with `{ dry_run: true }` for a preview). A revision by its own ID, as webhooks and the activity log name it: `nohead.revisions.get("rev_…")`.
 
@@ -226,7 +226,7 @@ excerpt.data.body.slice(0, 160) // "Hello world", for a meta description
 
 - A rich text field's value is then a string: type it as one in the data's type, as above.
 - It applies to the methods that return records or drafts, to the records they embed with `expand`, and to the `before` and `after` of a `diff` or a revert preview's `changes`. A read's `rich_text` param overrides the client's `richText`, and so does a write's `richText` option (`records.update(id, params, { richText: "html" })`). History (`revisions`) and webhooks keep documents.
-- `"text"` is plain text: each block, list item and table cell on a line of its own, without markup or images (alt text too). It's the text a field's `min_length` and `max_length` count.
+- `"text"` is plain text: each block, list item and table cell on a line of its own, without markup, images or videos (alt text too). It's the text a field's `min_length` and `max_length` count.
 - A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text: with `richText: "html"` on the client, writes answer with HTML too.
 
 ## Pagination
