@@ -5,6 +5,22 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- The SDK works in React Native apps, tested with Expo SDK 58 on iOS and
+  Android:
+  - Writes and `assets.upload` no longer need `crypto`, which React Native
+    doesn't have.
+  - `assets.upload` takes the `File` of `expo-file-system`, by its name and
+    type.
+  - Responses are read with React Native's own `fetch`, whose responses have
+    no `body` stream. A single record used to come back as `undefined`.
+- `searchPublic` rejects with its signal's reason when aborted, as documented,
+  also where `fetch` rejects with another error, as Expo's does, or gives the
+  answer all the same.
+- `assets.upload` throws `TypeError` for anything else than what it takes. It
+  used to ask for a `byte_size`, and to send no bytes when given one.
+
 ## 0.30.0
 
 - `imageUrl` given a URL that already has options, such as one it made,

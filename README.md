@@ -46,6 +46,8 @@ npm install @nohead/sdk
 
 The package is ESM; Node 22+ can also `require()` it. It runs on Node 22, 24 and 26, Bun, Deno, Cloudflare Workers and other runtimes with `fetch`, Web Crypto and ES2024. Use it on servers: API keys are secrets.
 
+**React Native.** The client, `searchPublic` and `imageUrl` also work in [Expo](https://expo.dev) apps, tested with Expo SDK 58 on iOS and Android. An app can be taken apart, so give it a published-only key (`nohead_pk_…`) at most, or only a [search token](https://docs.nohead.io/guides/public-search), and make its writes from your server, such as an Expo API route. Verifying webhooks needs Web Crypto, so that stays on the server too. React Native's own `fetch`, which Expo replaces, works with two differences: it follows redirects, and `timeout` covers the whole response.
+
 Until 1.0, any release may break your code: pin a version, and read the changelog's **Breaking** entries before upgrading.
 
 ## Configuration
@@ -401,7 +403,7 @@ The loaders leave other images, the site's own, as they are.
 
 Thumbnails: an image's `preview_url` fits in 640×640, as WebP.
 
-**What `upload` accepts:** a `Blob`, `File`, `ArrayBuffer`, `Uint8Array`, or a `ReadableStream` with `byte_size`.
+**What `upload` accepts:** a `Blob`, `File`, `ArrayBuffer`, `Uint8Array`, or a `ReadableStream` with `byte_size`. In an Expo app, also the `File` of `expo-file-system`, which is read into memory.
 
 **What it does:**
 

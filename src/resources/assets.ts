@@ -11,7 +11,10 @@ import type {
 import type { AssetListParams } from "../types.ts"
 import { oneOrIn, Resource } from "./resource.ts"
 
-/** What `assets.upload` accepts. A stream needs `byte_size`. */
+/**
+ * What `assets.upload` accepts. A stream needs `byte_size`. A `Blob` may also
+ * be an object that reads as one, such as the `File` of `expo-file-system`.
+ */
 export type Uploadable = Blob | ArrayBuffer | Uint8Array | ReadableStream
 
 export interface UploadParams {
@@ -60,19 +63,21 @@ export class Assets extends Resource {
     // to send its text instead.
     if (typeof file === "string") {
       throw new TypeError(
-        "upload takes a Blob, File, ArrayBuffer, Uint8Array or ReadableStream; to upload a file from disk, pass await fs.openAsBlob(path)"
+        `${ACCEPTS}; to upload a file from disk, pass await fs.openAsBlob(path)`
       )
-    }
-    const size = sizeOf(file)
-    const byteSize = params.byte_size ?? size
-    if (byteSize === undefined) {
-      throw new UploadError("Uploading a stream needs `byte_size`")
     }
     // Empty ones count as unset.
     const filename =
       params.filename ||
-      (typeof File !== "undefined" && file instanceof File && file.name) ||
+      ((isFile(file) || isBlobLike(file)) && file.name) ||
       "upload"
+    // Before the upload starts, so that a file that can't be read starts none.
+    const source = await sourceOf(file, filename)
+    const size = isStream(source) ? undefined : sizeOf(source)
+    const byteSize = params.byte_size ?? size
+    if (byteSize === undefined) {
+      throw new UploadError("Uploading a stream needs `byte_size`")
+    }
     const tooShort = (sent: number) =>
       new UploadError(
         `Could not upload ${filename}: it has ${sent} bytes, fewer than its byte_size (${byteSize})`
@@ -83,7 +88,8 @@ export class Assets extends Resource {
     // openAsBlob has none, nor do bytes), the API types the file by its
     // filename, the same for every client.
     const contentType =
-      params.content_type || (file instanceof Blob ? file.type : "")
+      params.content_type ||
+      (file instanceof Blob || isBlobLike(file) ? file.type : "")
     const { upload, ...asset } = await this.createUpload(
       {
         filename,
@@ -111,14 +117,13 @@ export class Assets extends Resource {
 
     // The URL is signed for byte_size bytes: send those, and no more.
     let short: UploadError | undefined
-    const body =
-      file instanceof ReadableStream
-        ? firstBytes(file as ReadableStream<Uint8Array>, byteSize, (sent) => {
-            short = tooShort(sent)
-            return short
-          })
-        : firstBytesOf(file, byteSize)
-    const stream = body instanceof ReadableStream
+    const stream = isStream(source)
+    const body = stream
+      ? firstBytes(source, byteSize, (sent) => {
+          short = tooShort(sent)
+          return short
+        })
+      : firstBytesOf(source, byteSize)
     const response = await this.core
       .fetchWithRetries(
         upload.url,
@@ -271,24 +276,75 @@ export class Assets extends Resource {
   }
 }
 
-function sizeOf(file: Uploadable): number | undefined {
-  if (file instanceof Blob) return file.size
-  if (file instanceof ArrayBuffer || ArrayBuffer.isView(file)) {
-    return file.byteLength
-  }
-  return undefined
+const ACCEPTS =
+  "upload takes a Blob, File, ArrayBuffer, Uint8Array or ReadableStream"
+
+type Bytes = Exclude<Uploadable, ReadableStream>
+
+/** An object with a Blob's members that isn't one (`expo-file-system`'s `File`). */
+interface BlobLike {
+  size: number
+  type?: string | null
+  name?: string
+  arrayBuffer(): Promise<ArrayBuffer>
 }
 
-function firstBytesOf(
-  file: Exclude<Uploadable, ReadableStream>,
-  byteSize: number
-): BodyInit {
+function isBlobLike(file: unknown): file is BlobLike {
+  const like = file as Partial<BlobLike> | null | undefined
+  return (
+    !(file instanceof Blob) &&
+    typeof like?.size === "number" &&
+    typeof like.arrayBuffer === "function"
+  )
+}
+
+const isFile = (file: unknown): file is File =>
+  typeof File !== "undefined" && file instanceof File
+
+// React Native has no ReadableStream without Expo.
+const isStream = (file: unknown): file is ReadableStream<Uint8Array> =>
+  typeof ReadableStream !== "undefined" && file instanceof ReadableStream
+
+// One from another realm too, where `instanceof` fails.
+const isBuffer = (file: unknown): file is ArrayBuffer =>
+  Object.prototype.toString.call(file) === "[object ArrayBuffer]"
+
+/** `file` as fetch sends it: what only reads as a Blob, by its bytes. */
+async function sourceOf(
+  file: Uploadable,
+  filename: string
+): Promise<Bytes | ReadableStream<Uint8Array>> {
+  if (isBlobLike(file)) {
+    try {
+      return new Uint8Array(await file.arrayBuffer())
+    } catch (error) {
+      throw new UploadError(
+        `Could not upload ${filename}: ${(error as Error).message}`,
+        undefined,
+        { cause: error }
+      )
+    }
+  }
+  if (
+    file instanceof Blob ||
+    isBuffer(file) ||
+    ArrayBuffer.isView(file) ||
+    isStream(file)
+  ) {
+    return file
+  }
+  throw new TypeError(ACCEPTS)
+}
+
+const sizeOf = (file: Bytes): number =>
+  file instanceof Blob ? file.size : file.byteLength
+
+function firstBytesOf(file: Bytes, byteSize: number): BodyInit {
   // Typed as the Blob is, which fetch sends when storage's headers don't.
   if (file instanceof Blob) return file.slice(0, byteSize, file.type)
   if (ArrayBuffer.isView(file)) {
     return new Uint8Array(file.buffer as ArrayBuffer, file.byteOffset, byteSize)
   }
-  // An ArrayBuffer, from this realm or another (`instanceof` fails then).
   return new Uint8Array(file, 0, byteSize)
 }
 
