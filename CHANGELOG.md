@@ -16,7 +16,8 @@ section is its GitHub release's notes.
   - Responses are read with React Native's own `fetch`, whose responses have
     no `body` stream. A single record used to come back as `undefined`.
 - `searchPublic` rejects with its signal's reason when aborted, as documented,
-  also where `fetch` rejects with another error, as Expo's does.
+  also where `fetch` rejects with another error, as Expo's does, or gives the
+  answer all the same.
 - `assets.upload` throws `TypeError` for anything else than what it takes. It
   used to ask for a `byte_size`, and to send no bytes when given one.
 

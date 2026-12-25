@@ -1,3 +1,4 @@
+import { untilAborted } from "./abort.ts"
 import {
   APIPromise,
   Page,
@@ -662,11 +663,7 @@ async function readText(
   progress: () => void
 ): Promise<string> {
   // No body, or a fetch that doesn't stream it (React Native's own).
-  if (!response.body) {
-    const text = await response.text()
-    signal.throwIfAborted()
-    return text
-  }
+  if (!response.body) return untilAborted(response.text(), signal)
   const reader = response.body.getReader()
   // A fetch ends the body when the signal aborts, but not every fetch is
   // the platform's.

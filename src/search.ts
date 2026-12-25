@@ -14,6 +14,8 @@
  * facets or a ready-made search UI.
  */
 
+import { untilAborted } from "./abort.ts"
+
 /** Where search tokens search. */
 export const SEARCH_URL = "https://search.nohead.io"
 
@@ -282,7 +284,8 @@ export async function searchPublic<
   let body: unknown
   try {
     response = await request
-    body = await readJson(response)
+    const reading = readJson(response)
+    body = await (signal ? untilAborted(reading, signal) : reading)
   } catch (error) {
     // Not every fetch rejects with the signal's reason (Expo's doesn't).
     signal?.throwIfAborted()

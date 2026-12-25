@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   AbortError,
   NotFoundError,
+  TimeoutError,
   UploadError,
   type Uploadable,
 } from "../src/index.ts"
@@ -114,6 +115,36 @@ describe("with a fetch whose responses have no body stream", () => {
       nohead.records.get("rec_1", {}, { signal: controller.signal })
     ).rejects.toBeInstanceOf(AbortError)
   })
+
+  it.each([
+    ["the signal aborts", 5_000, AbortError],
+    ["the timeout passes", 20, TimeoutError],
+  ])(
+    "stops waiting for a text that never comes when %s",
+    async (_, timeout, error) => {
+      const controller = new AbortController()
+      const { nohead } = mockClient([
+        () => {
+          const reply = {
+            ...{ ok: true, status: 200, headers: new Headers() },
+            text: () => {
+              if (error === AbortError) setTimeout(() => controller.abort())
+              return new Promise<string>(() => {})
+            },
+            clone: () => reply,
+          } as unknown as Response
+          return raw(reply)
+        },
+      ])
+      await expect(
+        nohead.records.get(
+          "rec_1",
+          {},
+          { signal: controller.signal, timeout, maxRetries: 0 }
+        )
+      ).rejects.toBeInstanceOf(error)
+    }
+  )
 })
 
 describe("uploads", () => {
@@ -181,6 +212,15 @@ describe("searchPublic", () => {
   const search = (signal: AbortSignal) =>
     searchPublic({ token: "t", index: "i", q: "lentil", signal })
 
+  it("takes a signal without throwIfAborted, as older React Natives have", async () => {
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(raw(json(200, { results: [{ hits: [] }] })))
+    )
+    const { signal } = new AbortController()
+    Object.defineProperty(signal, "throwIfAborted", { value: undefined })
+    await expect(search(signal)).resolves.toMatchObject({ hits: [] })
+  })
+
   it("rejects with the signal's reason, whatever fetch rejects with", async () => {
     vi.stubGlobal("fetch", expoFetch)
     const controller = new AbortController()
@@ -192,15 +232,19 @@ describe("searchPublic", () => {
     })
   })
 
-  it("rejects with it when the answer is cut off too", async () => {
+  it.each<[string, () => Promise<string>]>([
+    ["is cut off", () => Promise.reject(new Error("canceled"))],
+    ["comes anyway", () => Promise.resolve('{"results":[{"hits":[]}]}')],
+    ["never comes", () => new Promise(() => {})],
+  ])("rejects with it when the answer %s", async (_, text) => {
     const controller = new AbortController()
     vi.stubGlobal("fetch", () =>
       Promise.resolve({
         ok: true,
         status: 200,
         text: () => {
-          controller.abort()
-          return Promise.reject(new Error("canceled"))
+          queueMicrotask(() => controller.abort())
+          return text()
         },
       })
     )
