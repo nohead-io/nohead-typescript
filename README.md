@@ -417,7 +417,7 @@ A string is neither a path nor the content: it throws `TypeError` (use `await op
 
 **Resuming:** pass an `idempotencyKey` (`upload(file, {}, { idempotencyKey })`) and running the same upload again resumes it: an asset that is already `ready` comes back without sending the bytes again. Once the upload's URL has expired (its `upload.expires_at`), it throws `UploadError`: start over with a new key.
 
-**Renaming and alt text:** `update` changes an asset's `filename` and `alt` text, the default wherever the asset is used (`expand` returns it with the asset). The file itself never changes.
+**Renaming and alt text:** `update` changes an asset's `filename` and `alt` text (`expand` returns it with the asset). An image or a video in rich text has an `alt` of its own, which this doesn't change. The file itself never changes.
 
 ```ts
 await nohead.assets.update(asset.id, {
