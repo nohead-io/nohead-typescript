@@ -5,7 +5,7 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
-## Unreleased
+## 0.31.0
 
 - The SDK works in React Native apps, tested with Expo SDK 58 on iOS and
   Android:
