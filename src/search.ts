@@ -88,8 +88,8 @@ export interface Segment {
  * An asset that an asset field returns in hits: its ID, and the parts the
  * field's `search.returned` setting lists (by default an image's URL, width
  * and height, and a file's URL and filename, as the field's accepted types
- * suggest). `image_url` is null for a file that isn't an image, and so are
- * `width` and `height`, unless it's a video whose size is known.
+ * suggest). `image_url`, `width` and `height` are null for a file that
+ * isn't an image.
  */
 export interface ExpandedAsset {
   id: string
