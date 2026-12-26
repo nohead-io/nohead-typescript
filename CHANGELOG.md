@@ -5,6 +5,17 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## 0.32.0
+
+- Videos have a poster. An asset's `poster_url` is a frame of its video, for a
+  `<video>`'s `poster`, and takes the options an `image_url` does:
+  `imageUrl(asset.poster_url, { width: 800 })`. It is made after the upload,
+  so it is `null` for a few seconds, and stays `null` for a video over 10
+  minutes or one that can't be read. With it come the video's `preview_url`,
+  `width` and `height`.
+- Rich text shows videos, as `video` nodes beside `image` ones; `expand`
+  embeds their assets too.
+
 ## 0.31.0
 
 - The SDK works in React Native apps, tested with Expo SDK 58 on iOS and
