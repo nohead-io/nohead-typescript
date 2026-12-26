@@ -212,8 +212,8 @@ export class Assets extends Resource {
   /**
    * Renames the asset (`filename`) or sets its `alt` text (`null` or `""`
    * clears it). The file itself can't change: upload a new asset for that.
-   * `alt` is the default wherever the asset is used. A deleted asset is a
-   * `ConflictError`: restore it first.
+   * An image or a video in rich text has an `alt` of its own, which this
+   * doesn't change. A deleted asset is a `ConflictError`: restore it first.
    */
   update(
     asset: string,

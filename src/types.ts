@@ -16,7 +16,7 @@ export type * from "./generated/schemas.gen.ts"
  * (itself a `NoheadRecord`, with its own `X` for a dotted key) or an
  * `Asset`, `| null` where a single one is gone or, for a published-only key,
  * unpublished; a list of those that are there for a list field, and an
- * `Asset[]` for a rich text field's images.
+ * `Asset[]` for a rich text field's images and videos.
  *
  *   type Author = NoheadRecord<Person, { photo: Asset | null }>
  *   const post = await nohead.records.get<Post, { author: Author | null }>(
@@ -54,8 +54,9 @@ export type RecordDataUpdate<D> = { [K in keyof D]?: D[K] | null }
  * How rich text fields read (`richText`): `"document"`, the stored
  * ProseMirror JSON document (the default); `"html"`, an HTML fragment safe
  * to put in a page as it is; `"markdown"` (GitHub Flavored); or `"text"`,
- * plain text without markup or images, for excerpts and descriptions. As
- * HTML, Markdown or text, a rich text field's value is a string.
+ * plain text without markup, images or videos, for excerpts and
+ * descriptions. As HTML, Markdown or text, a rich text field's value is a
+ * string.
  */
 export type RichText = G.RichText
 
@@ -123,7 +124,7 @@ export interface ListParams {
 export interface ExpandParams {
   /**
    * Relation, asset or rich text fields to embed under `expanded` (at most
-   * 5); for a rich text field, the assets its images show. A dotted key
+   * 5); for a rich text field, the images and videos it shows. A dotted key
    * reaches one relation further: `"author.photo"` embeds the author, and
    * the author's photo under the author's own `expanded`, and counts the
    * author toward the 5. Type what comes back with the second type
