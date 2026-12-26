@@ -1902,8 +1902,9 @@ export type AssetProperties = {
      * for the `poster` of a `<video>`; null for other files. It takes
      * imgproxy options as `image_url` does, and stays until the asset is
      * purged. It is made after the upload completes, so it is null for a
-     * few seconds, and stays null for a video over 10 minutes or 100 MB,
-     * or one whose codec can't be read.
+     * few seconds, until an `asset.updated` webhook says it is there
+     * with the video's `width` and `height`. It stays null for a video
+     * over 10 minutes or 100 MB, or one whose codec can't be read.
      *
      */
     poster_url: string | null;
