@@ -455,9 +455,9 @@ export type AssetSearchOptions = {
      */
     sortable?: false;
     /**
-     * What public search hits return of the field: `true` (the default), each asset's ID with its default parts under `expanded`, an image's URL and dimensions where the field takes images and a file's URL and filename where it takes other files (`accepted_types`; both when it takes any file); a list of the parts to return instead, any of an image's `image_url` and `dimensions` (as `width` and `height`; a video's too, once it has a poster), an image's or a video's `alt`, and any file's `file_url`, `filename` and `content_type`; or `false`, nothing. A relation that returns the field from another collection returns the same parts. API reads expand what `?expand=` asks for.
+     * What public search hits return of the field: `true` (the default), each asset's ID with its default parts under `expanded`, an image's URL and dimensions where the field takes images and a file's URL and filename where it takes other files (`accepted_types`; both when it takes any file); a list of the parts to return instead, any of an image's `image_url` and `dimensions` (as `width` and `height`; a video's too, once it has a poster), an image's or a video's `alt`, a video's `duration_ms`, and any file's `file_url`, `filename` and `content_type`; or `false`, nothing. A relation that returns the field from another collection returns the same parts. API reads expand what `?expand=` asks for.
      */
-    returned?: boolean | Array<'image_url' | 'dimensions' | 'alt' | 'file_url' | 'filename' | 'content_type'>;
+    returned?: boolean | Array<'image_url' | 'dimensions' | 'alt' | 'duration_ms' | 'file_url' | 'filename' | 'content_type'>;
 };
 
 /**
@@ -1871,6 +1871,20 @@ export type AssetProperties = {
      */
     height: number | null;
     /**
+     * A video's length in milliseconds; null for other files. It is read
+     * after the upload completes, so it is null for a few seconds, until
+     * an `asset.updated` webhook says it is there. It stays null for a
+     * video whose length can't be read.
+     *
+     */
+    duration_ms: number | null;
+    /**
+     * Whether a video has an audio track, even a silent one; null for
+     * other files. It comes with `duration_ms`.
+     *
+     */
+    has_audio: boolean | null;
+    /**
      * `pending` until the upload is completed; only `ready` assets can be used in records.
      */
     status: 'pending' | 'ready' | 'failed';
@@ -1903,7 +1917,7 @@ export type AssetProperties = {
      * imgproxy options as `image_url` does, and stays until the asset is
      * purged. It is made after the upload completes, so it is null for a
      * few seconds, until an `asset.updated` webhook says it is there
-     * with the video's `width` and `height`. It stays null for a video
+     * with the video's `width`, `height` and `duration_ms`. It stays null for a video
      * over 10 minutes or 100 MB, or one whose codec can't be read.
      *
      */
