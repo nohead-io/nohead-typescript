@@ -48,18 +48,29 @@ describe("configuration", () => {
     )
   })
 
-  it("treats empty options and environment variables as unset", async () => {
+  // `process.env.MY_KEY`, unset, is undefined: another key must not stand in.
+  it.each([[""], [undefined]])(
+    "refuses an apiKey given as %j, whatever the environment has",
+    (apiKey) => {
+      vi.stubEnv("NOHEAD_API_KEY", "nohead_sk_env")
+      expect(() => new Nohead({ apiKey })).toThrow(
+        new NoheadError("Missing API key: the apiKey given is empty")
+      )
+    }
+  )
+
+  it("treats other empty options and environment variables as unset", async () => {
     vi.stubEnv("NOHEAD_API_KEY", "nohead_sk_env")
     vi.stubEnv("NOHEAD_API_URL", "https://env.test")
     const fetch = vi.fn(async () => json(200, record("rec_1")))
-    await new Nohead({ apiKey: "", baseUrl: "", fetch }).records.get("rec_1")
+    await new Nohead({ baseUrl: "", fetch }).records.get("rec_1")
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe("https://env.test/v1/records/rec_1")
     expect(new Headers(init.headers).get("authorization")).toBe(
       "Bearer nohead_sk_env"
     )
     vi.stubEnv("NOHEAD_API_KEY", "")
-    expect(() => new Nohead({ apiKey: "" })).toThrow("Missing API key")
+    expect(() => new Nohead()).toThrow("Missing API key")
     vi.stubEnv("NOHEAD_API_KEY", "nohead_sk_env")
     vi.stubEnv("NOHEAD_API_URL", "")
     await new Nohead({ fetch }).records.get("rec_1")

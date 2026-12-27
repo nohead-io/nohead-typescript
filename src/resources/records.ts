@@ -176,8 +176,8 @@ export class Records extends Resource {
   }
 
   /**
-   * When the record publishes or unpublishes on its own. One with no
-   * schedule is a `NotFoundError` (detail code `not_scheduled`).
+   * When the record publishes or unpublishes on its own. With no schedule,
+   * `publish_at` and `unpublish_at` are null.
    */
   getSchedule(
     record: string,

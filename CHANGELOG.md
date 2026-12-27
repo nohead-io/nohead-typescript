@@ -5,6 +5,19 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## Unreleased
+
+- **Breaking:** an `apiKey` you pass is the only key the client uses. Empty or
+  `undefined`, as from an unset variable, it throws; it used to fall back to
+  `NOHEAD_API_KEY`, which may be another project's key. Left out, it still
+  defaults to `NOHEAD_API_KEY`.
+- `RichTextNode` types a rich text document, for drawing one yourself where
+  there is no HTML, as in a React Native app.
+- `records.getSchedule` answers an empty schedule, both times `null`, for a
+  record with none. It used to reject with a `NotFoundError`.
+- `assets.list` lists uploaded files only, no longer uploads that are
+  unfinished or failed. `assets.get` still finds those.
+
 ## 0.32.0
 
 - Videos have a poster. An asset's `poster_url` is a frame of its video, for a

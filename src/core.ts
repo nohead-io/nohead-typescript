@@ -31,7 +31,8 @@ export interface ClientOptions {
   /**
    * A project API key (`nohead_sk_…`, or `nohead_pk_…` when published-only),
    * or a connection's access token. A function returning it is called before
-   * each request, for a token that's refreshed. Defaults to `NOHEAD_API_KEY`.
+   * each request, for a token that's refreshed. Defaults to `NOHEAD_API_KEY`
+   * when left out; given but empty or undefined, it throws.
    */
   apiKey?: string | (() => string | Promise<string>)
   /**
@@ -205,11 +206,15 @@ export class Core {
     options: ClientOptions,
     project: { id?: Promise<string>; given?: string } = {}
   ) {
-    // Empty options and environment variables count as unset.
-    const apiKey = options.apiKey || environment().NOHEAD_API_KEY
+    // An apiKey given is the only key used: when its variable is unset, the
+    // one in NOHEAD_API_KEY may be another project's.
+    const given = Object.hasOwn(options, "apiKey")
+    const apiKey = given ? options.apiKey : environment().NOHEAD_API_KEY
     if (!apiKey) {
       throw new NoheadError(
-        "Missing API key: pass `apiKey` or set NOHEAD_API_KEY"
+        given
+          ? "Missing API key: the apiKey given is empty"
+          : "Missing API key: pass `apiKey` or set NOHEAD_API_KEY"
       )
     }
     this.#apiKey = apiKey
