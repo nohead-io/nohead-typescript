@@ -97,6 +97,8 @@ export interface ExpandedAsset {
   width?: number | null
   height?: number | null
   alt?: string | null
+  /** A video's length in milliseconds; null for other files. */
+  duration_ms?: number | null
   file_url?: string | null
   filename?: string
   content_type?: string
