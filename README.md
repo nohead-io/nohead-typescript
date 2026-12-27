@@ -402,7 +402,7 @@ Frameworks' image components, with `srcset` and all, take a loader from it:
 
 The loaders leave other images, the site's own, as they are.
 
-Thumbnails: an image's or a video's `preview_url` fits in 640×640, as WebP. A video's `poster_url`, a frame to show before it plays, takes the same options as an `image_url`: `imageUrl(asset.poster_url, { width: 800 })`. Both are empty for a few seconds after a video's upload, while its poster is made.
+Thumbnails: an image's or a video's `preview_url` fits in 640×640, as WebP. A video's `poster_url`, a frame to show before it plays, takes the same options as an `image_url`: `imageUrl(asset.poster_url, { width: 800 })`. Both are empty for a few seconds after a video's upload, while its poster is made. So are its `duration_ms`, the video's length, and `has_audio`.
 
 **What `upload` accepts:** a `Blob`, `File`, `ArrayBuffer`, `Uint8Array`, or a `ReadableStream` with `byte_size`. In an Expo app, also the `File` of `expo-file-system`, which is read into memory.
 

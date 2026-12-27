@@ -5,6 +5,15 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
+## 0.34.0
+
+- Videos have a length. An asset's `duration_ms` is its video's, in
+  milliseconds, and `has_audio` says whether it has an audio track. Both are
+  read after the upload, so they are `null` for a few seconds, and stay `null`
+  for a video whose length can't be read.
+- Public search hits can return a video's length: an asset field's `returned`
+  parts can name `duration_ms`, and `ExpandedAsset` has it.
+
 ## 0.33.0
 
 - **Breaking:** an `apiKey` you pass is the only key the client uses. Empty or
