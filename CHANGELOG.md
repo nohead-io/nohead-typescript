@@ -5,7 +5,7 @@ Changes to `@nohead/sdk` that you can notice. Versions follow
 releases; a change that could break your code is a major one. Each release's
 section is its GitHub release's notes.
 
-## Unreleased
+## 0.33.0
 
 - **Breaking:** an `apiKey` you pass is the only key the client uses. Empty or
   `undefined`, as from an unset variable, it throws; it used to fall back to
