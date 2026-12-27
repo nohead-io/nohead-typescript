@@ -146,6 +146,8 @@ const post = await nohead.records.get<Post>(id) // post.data.title: string
 await nohead.records.update<Post>(id, { data: { title: null } }) // null clears
 ```
 
+The `nohead` CLI writes such an interface for each collection from your schema: see [`nohead schema types`](https://docs.nohead.io/guides/schema-as-code#typescript-types).
+
 The type is a promise you make; nothing is checked at runtime. The record type itself is `Nohead.Record<Post>` (also exported as `NoheadRecord`).
 
 **Expanding relations and assets.** `expand` embeds what relation, asset and rich text fields point at under `expanded`, by field key, at most five fields. A dotted key reaches one relation further, and counts the relation too: `agent.photo` embeds the agent, and the agent's photo under the agent's own `expanded`. Type what comes back with the second type parameter:
@@ -539,7 +541,7 @@ const migration = await nohead.migrations.create("posts", {
 await nohead.migrations.get(migration.id)
 ```
 
-For schema as code, see the `nohead` CLI (`nohead schema pull/diff/push`).
+For schema as code, see the `nohead` CLI (`nohead schema pull/diff/push/types`).
 
 ## Webhooks
 
