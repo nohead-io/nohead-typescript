@@ -60,6 +60,41 @@ export type RecordDataUpdate<D> = { [K in keyof D]?: D[K] | null }
  */
 export type RichText = G.RichText
 
+/**
+ * A node of a rich text document (`richText: "document"`), and the document
+ * itself, a node of type `"doc"`: for drawing one yourself, where there is no
+ * HTML, as in a React Native app.
+ *
+ *   const post = await nohead.records.get<{ body: RichTextNode | null }>(id)
+ *
+ * Only as strict as drawing needs: `type` is any string, so a node added
+ * later still fits. The contract's `RecordData` lists today's.
+ */
+export interface RichTextNode {
+  type: string
+  /** The words of a `text` node. */
+  text?: string
+  attrs?: {
+    /** A heading's, 1 to 3. */
+    level?: number
+    /** An ordered list's first number. Left out, it is 1. */
+    start?: number
+    /** A code block's. */
+    language?: string | null
+    /** The asset an image or a video shows; `expand` embeds it. */
+    asset_id?: string
+    /** Its alt text. Empty means decorative: the asset's own isn't used. */
+    alt?: string | null
+    /** A table cell's. */
+    colspan?: number
+    rowspan?: number
+    align?: string | null
+  }
+  /** How a `text` node is set: `bold`, `italic`, `link` (with `href`)… */
+  marks?: { type: string; attrs?: { href?: string } }[]
+  content?: RichTextNode[]
+}
+
 export type FilterValue = string | number | boolean | Date
 
 /**

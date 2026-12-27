@@ -73,7 +73,7 @@ const nohead = new Nohead({
 | `onRetry`    |                                                | Called before each retry. See [retries](#retries-and-idempotency).                                                                             |
 | `richText`   | `"document"`                                   | How rich text reads: `"html"`, `"markdown"` or `"text"`. See [rich text](#rich-text).                                                          |
 
-An empty option counts as unset, as an empty environment variable does: `apiKey: ""` falls back to `NOHEAD_API_KEY`, and an empty `NOHEAD_API_URL` to `https://api.nohead.io`.
+An `apiKey` you pass is the only key the client uses: empty or `undefined`, as from an unset variable, it throws rather than fall back to `NOHEAD_API_KEY`. Any other empty option counts as unset, as an empty environment variable does: an empty `NOHEAD_API_URL` means `https://api.nohead.io`.
 
 `withOptions` copies a client with another `timeout`, `maxRetries`, `onRetry` or `richText`, or more `headers` (added to the client's). The copy shares the key's project, so it doesn't look it up again:
 
@@ -225,7 +225,8 @@ excerpt.data.body.slice(0, 160) // "Hello world", for a meta description
 ```
 
 - A rich text field's value is then a string: type it as one in the data's type, as above.
-- It applies to the methods that return records or drafts, to the records they embed with `expand`, and to the `before` and `after` of a `diff` or a revert preview's `changes`. A read's `rich_text` param overrides the client's `richText`, and so does a write's `richText` option (`records.update(id, params, { richText: "html" })`). History (`revisions`) and webhooks keep documents.
+- To draw the document yourself, as a React Native app does, type the field as `RichTextNode`: a node's `type`, `text`, `attrs`, `marks` and `content`. An image or a video names its asset in `attrs.asset_id`, which `expand` embeds, and its alt text is `attrs.alt` alone: empty means decorative.
+- `rich_text` applies to the methods that return records or drafts, to the records they embed with `expand`, and to the `before` and `after` of a `diff` or a revert preview's `changes`. A read's `rich_text` param overrides the client's `richText`, and so does a write's `richText` option (`records.update(id, params, { richText: "html" })`). History (`revisions`) and webhooks keep documents.
 - `"text"` is plain text: each block, list item and table cell on a line of its own, without markup, images or videos (alt text too). It's the text a field's `min_length` and `max_length` count.
 - A string you write is read as Markdown, so write back Markdown or the document, never the HTML or the text: with `richText: "html"` on the client, writes answer with HTML too.
 
